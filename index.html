@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ko" style="background:#f0f2f8!important;color:#1c2035!important;">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Semiconductor Packaging PCF LCA Dashboard - Full Enhanced</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,600&display=swap');
+:root{
+  --bg:#f0f2f8;--surf:#fff;--line:#dde1ee;--l2:#c8cde0;
+  --text:#1c2035;--sub:#4a5068;--muted:#8890a8;
+  --blue:#2563eb;--blue3:rgba(37,99,235,.08);
+  --red:#dc2626;--green:#059669;--gold:#d97706;--purple:#7c3aed;
+  --nav-w:164px;
+  --mono:'DM Mono',monospace;--ser:'Fraunces',serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{color-scheme:light only;font-size:16px;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;}
+@media(prefers-color-scheme:dark){
+  html,body{background:#f0f2f8!important;color:#1c2035!important;}
+  *{background-color:inherit;color:inherit;}
+  .hdr{background:#ffffff!important;border-bottom-color:#dde1ee!important;}
+  .surf,.card,.bbox,.ucrd,.stage-card,.kpi,.bom-card,.ip,.scope-chip,.ph,.fc,
+  .tree-row-parent td,.lci,.sys-item,.io-row,.ssummary{background:#ffffff!important;}
+  .tree-child td{background:#f6f8fd!important;}
+  .sidenav{background:#ffffff!important;}
+}
+
+/* ===== HEADER ===== */
+.hdr{height:46px;padding:0 18px;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:200;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.brand{font-family:var(--ser);font-size:14px;font-style:italic;color:var(--blue);}
+.vsep{width:1px;height:13px;background:var(--l2);}
+.htitle{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;}
+.hbadge{margin-left:auto;font-size:8px;padding:2px 8px;border-radius:10px;background:var(--blue3);color:var(--blue);border:1px solid rgba(37,99,235,.22);}
+
+/* ===== LAYOUT: PC = sidenav + content, Mobile = top tabs ===== */
+.layout{display:flex;min-height:calc(100vh - 46px);}
+
+/* SIDE NAV (PC only) */
+.sidenav{
+  width:var(--nav-w);flex-shrink:0;
+  background:#fff;border-right:1px solid var(--line);
+  position:sticky;top:46px;height:calc(100vh - 46px);
+  overflow-y:auto;padding:18px 12px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.sidenav-label{font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;padding:0 6px;margin-bottom:4px;margin-top:10px;}
+.sidenav-label:first-child{margin-top:0;}
+.stab{font-size:12.5px;padding:9px 11px;border-radius:6px;color:var(--sub);cursor:pointer;transition:all .15s;line-height:1.3;border:1px solid transparent;}
+.stab:hover{background:var(--bg);color:var(--text);}
+.stab.on{background:var(--blue3);color:var(--blue);border-color:rgba(37,99,235,.2);font-weight:500;}
+.stab-icon{display:inline-block;width:18px;font-size:12px;opacity:.6;}
+
+/* TOP NAV (Mobile only) */
+.topnav{display:none;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto;scrollbar-width:none;}
+.topnav::-webkit-scrollbar{display:none;}
+.ttab{font-size:11px;padding:9px 12px;border-bottom:2.5px solid transparent;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-block;}
+.ttab.on{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* CONTENT AREA */
+.content{flex:1;min-width:0;padding:24px 28px;overflow-x:hidden;}
+.panel{display:none;}
+.panel.on{display:block;}
+
+/* LEGEND BAR */
+.legend-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:11px 16px;background:var(--surf);border:1px solid var(--line);border-radius:8px;margin-bottom:18px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);white-space:nowrap;}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.leg-sep{width:1px;height:16px;background:var(--line);}
+
+/* SECTION LABEL */
+.slbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* BADGES */
+.rh{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#fee2e2;color:var(--red);border:1px solid #fca5a5;display:inline-block;white-space:nowrap;}
+.rm{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#fef9c3;color:#a16207;border:1px solid #fde047;display:inline-block;white-space:nowrap;}
+.rl{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#dcfce7;color:var(--green);border:1px solid #86efac;display:inline-block;white-space:nowrap;}
+.s1{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#dcfce7;color:#166534;border:1px solid #86efac;display:inline-block;white-space:nowrap;}
+.s2{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#eff6ff;color:var(--blue);border:1px solid #93c5fd;display:inline-block;white-space:nowrap;}
+.s3{font-size:9.5px;padding:2px 6px;border-radius:3px;background:#f5f3ff;color:var(--purple);border:1px solid #c4b5fd;display:inline-block;white-space:nowrap;}
+.tc{font-size:10px;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#166534;display:inline-block;white-space:nowrap;}
+.te{font-size:10px;padding:2px 7px;border-radius:6px;background:#fef9c3;color:#854d0e;display:inline-block;white-space:nowrap;}
+.tt{font-size:10px;padding:2px 7px;border-radius:6px;background:#fee2e2;color:#991b1b;display:inline-block;white-space:nowrap;}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+
+/* CARD */
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.ctitle{font-size:13px;font-weight:500;margin-bottom:4px;}
+.csub{font-size:11.5px;color:var(--sub);line-height:1.7;}
+
+/* insight panel */
+.ip{background:var(--blue3);border:1px solid rgba(37,99,235,.2);border-radius:7px;padding:12px;margin-bottom:14px;}
+.ip-title{font-size:9.5px;color:var(--blue);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.ip-title::before{content:'';width:3px;height:12px;background:var(--blue);border-radius:2px;display:inline-block;}
+.ip-body{font-size:11px;color:var(--sub);line-height:1.75;}
+
+/* ===== TAB1: FLOW ===== */
+.scope-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.scope-chip{flex:1;min-width:160px;border-radius:6px;padding:9px 12px;}
+.sc-lbl{font-size:11px;font-weight:500;letter-spacing:.08em;margin-bottom:2px;}
+.sc-desc{font-size:11px;color:var(--sub);}
+.flow-wrap{overflow-x:auto;margin-bottom:4px;}
+.flow-row{display:flex;align-items:flex-start;gap:0;min-width:780px;}
+.fsec{flex-shrink:0;width:160px;}
+.fsec-hdr{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:4px;display:inline-block;margin-bottom:7px;}
+.fc{border-radius:5px;padding:9px 11px;margin-bottom:5px;border:1px solid;background:#fff;}
+.fc-name{font-size:11px;font-weight:500;margin-bottom:2px;line-height:1.3;}
+.fc-sub{font-size:9.5px;line-height:1.5;opacity:.7;}
+.farrow{display:flex;align-items:center;justify-content:center;padding-top:30px;color:var(--l2);font-size:16px;width:16px;flex-shrink:0;}
+.phases{display:flex;overflow-x:auto;margin-top:16px;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+.ph{flex:1;padding:12px 13px;border-right:1px solid var(--line);position:relative;min-width:110px;background:var(--surf);}
+.ph:last-child{border-right:none;}
+.ph-bar{height:3px;position:absolute;top:0;left:0;right:0;}
+.ph-num{font-size:9px;color:var(--muted);margin-bottom:3px;}
+.ph-name{font-size:12px;font-weight:600;margin-bottom:5px;color:var(--text);}
+.ph-item{font-size:9.5px;color:var(--muted);display:flex;gap:3px;line-height:1.8;}
+.ph-item::before{content:'·';color:var(--l2);}
+
+/* ===== TAB2: PROCESS ===== */
+.stage-card{background:var(--surf);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px;}
+.stage-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;}
+.stage-hdr:hover{background:var(--bg);}
+.snum{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;}
+.stitles .ko{font-size:13.5px;font-weight:600;}
+.stitles .en{font-size:10.5px;color:var(--muted);margin-top:1px;}
+.stog{margin-left:auto;color:var(--muted);font-size:11px;}
+.stage-body{display:none;padding:0 14px 14px;border-top:1px solid var(--line);}
+.stage-body.open{display:block;}
+.ssummary{font-size:12px;color:var(--sub);line-height:1.75;padding:10px 12px;background:var(--bg);border-radius:6px;margin:10px 0;border-left:3px solid var(--blue);}
+.lci{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:var(--surf);border:1px solid var(--line);border-radius:5px;margin-bottom:4px;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.di{background:#2563eb;}.do{background:#dc2626;}.du{background:#059669;}.dw{background:#8890a8;}
+.lci-body{flex:1;}
+.lci-dir{font-size:9.5px;color:var(--muted);}
+.lci-name{font-size:12.5px;font-weight:500;}
+.lci-val{font-size:9.5px;color:var(--muted);}
+
+/* ===== TAB3: UTILITY ===== */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:7px;padding:11px 13px;}
+.kpi-lbl{font-size:8px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.kpi-val{font-size:14px;font-weight:600;}
+.kpi-sub{font-size:9px;color:var(--muted);margin-top:1px;}
+.ucrd{background:var(--surf);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden;}
+.u-hdr{display:flex;align-items:center;gap:8px;padding:11px 14px;}
+.u-num{width:25px;height:25px;border-radius:6px;background:var(--blue3);color:var(--blue);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.u-title{font-size:12px;font-weight:600;}
+.u-body{padding:0 14px 12px;font-size:11px;color:var(--sub);line-height:1.7;}
+.io-row{display:flex;gap:8px;padding:6px 10px;border-radius:5px;background:var(--bg);margin-bottom:4px;}
+.io-dir{font-size:8.5px;color:var(--muted);width:24px;flex-shrink:0;padding-top:1px;}
+.io-name{font-size:11px;font-weight:500;}
+.io-val{font-size:9.5px;color:var(--muted);}
+
+/* ===== TAB4: BOUNDARY ===== */
+.bbox{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px;}
+.btitle{font-size:13px;font-weight:600;margin-bottom:2px;}
+.bsub{font-size:10px;color:var(--muted);margin-bottom:12px;}
+.sys-box{border:2px dashed var(--line);border-radius:7px;padding:12px;margin-bottom:8px;}
+.sys-lbl{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;text-align:center;}
+.sys-item{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:11px;color:var(--sub);margin-bottom:4px;text-align:center;}
+.io-tbl{width:100%;border-collapse:collapse;}
+.io-tbl th{font-size:8px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:5px 8px;text-align:left;border-bottom:1px solid var(--line);background:var(--bg);}
+.io-tbl td{font-size:11px;padding:8px;border-bottom:1px solid var(--line);color:var(--sub);vertical-align:middle;}
+.io-tbl td:first-child{font-weight:500;color:var(--text);}
+.io-tbl tr:hover td{background:var(--bg);}
+
+/* TREE TABLE */
+.tree-tbl{width:100%;border-collapse:collapse;}
+.tree-tbl th{font-size:9.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:5px 8px;text-align:left;border-bottom:1px solid var(--line);background:var(--bg);}
+.tree-row-parent{cursor:pointer;transition:background .12s;}
+.tree-row-parent:hover td{background:#f7f8fc;}
+.tree-row-parent td{font-size:11.5px;padding:9px 8px;border-bottom:1px solid var(--line);color:var(--text);font-weight:500;vertical-align:middle;background:#fff;}
+.tree-toggle{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:4px;background:var(--bg);border:1px solid var(--l2);color:var(--muted);font-size:10px;margin-right:6px;flex-shrink:0;transition:all .15s;}
+.tree-toggle.open{background:var(--blue3);border-color:rgba(37,99,235,.3);color:var(--blue);}
+.tree-children{display:none;}
+.tree-children.open{display:table-row-group;}
+.tree-child td{font-size:11px;padding:9px 8px 9px 32px;border-bottom:1px solid #e4e8f2;color:var(--sub);background:#f6f8fd;vertical-align:top;word-break:keep-all;overflow-wrap:break-word;}
+.tree-child:last-child td{border-bottom:2px solid #ced5e8;}
+.child-name{display:flex;align-items:flex-start;gap:6px;}
+.child-bullet{color:#b4bcd4;flex-shrink:0;margin-top:1px;}
+.child-detail{flex:1;min-width:0;}
+.child-item{font-weight:600;color:var(--text);font-size:13px;line-height:1.4;}
+.child-sub{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.6;}
+.child-tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid #cfd6ea;color:#5c6480;background:#edf0f8;margin-top:4px;margin-right:3px;white-space:nowrap;}
+.pct-bar{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.pb{height:5px;border-radius:3px;background:var(--line);}
+.pf{height:100%;border-radius:3px;}
+.pct-num{font-size:9px;color:var(--muted);}
+
+/* ===== TAB5: RISK ===== */
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl th{font-size:8px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:5px 8px;text-align:left;border-bottom:1px solid var(--line);background:var(--bg);}
+.rtbl td{font-size:11px;padding:8px;border-bottom:1px solid var(--line);color:var(--sub);vertical-align:top;}
+.rtbl td:first-child{font-weight:500;color:var(--text);}
+.rtbl tr:hover td{background:var(--bg);}
+.sbar{display:flex;gap:2px;height:7px;border-radius:3px;overflow:hidden;width:100px;margin-bottom:3px;}
+.ss{height:100%;}
+
+/* ===== TAB6: BOM ===== */
+.bom-card{background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:11px;}
+.bom-cat{font-size:8px;color:var(--muted);margin-bottom:5px;letter-spacing:.1em;}
+.bi{display:flex;justify-content:space-between;font-size:8.5px;}
+.bi-name{color:var(--sub);}
+.bi-pct{color:var(--text);font-weight:500;}
+.bbar{height:2px;background:#e2e8f0;border-radius:2px;margin:2px 0 5px;}
+.bfill{height:100%;border-radius:2px;}
+/* BOM 납품처 테이블 */
+.del-tbl{width:100%;border-collapse:collapse;margin-top:8px;}
+.del-tbl th{font-size:8px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:5px 8px;text-align:left;border-bottom:1px solid var(--line);background:var(--bg);}
+.del-tbl td{font-size:11px;padding:8px 8px;border-bottom:1px solid var(--line);color:var(--sub);vertical-align:top;}
+.del-tbl td:first-child{font-weight:500;color:var(--text);}
+.del-tbl tr:hover td{background:var(--bg);}
+.customer-tag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:4px;border:1px solid #bfdbfe;color:#1e40af;background:#eff6ff;margin:1px 2px 1px 0;white-space:nowrap;}
+
+
+
+/* ===== ENHANCED EXECUTIVE OVERVIEW ===== */
+.hero{background:linear-gradient(135deg,#ffffff 0%,#f7f9ff 55%,#eef4ff 100%);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 28px rgba(20,35,80,.06);position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-90px;top:-90px;width:230px;height:230px;border-radius:50%;background:rgba(37,99,235,.08);}
+.hero-kicker{font-size:9px;letter-spacing:.22em;color:var(--blue);text-transform:uppercase;font-weight:700;margin-bottom:8px;}
+.hero-title{font-family:var(--ser);font-style:italic;font-size:28px;line-height:1.15;color:var(--text);max-width:820px;}
+.hero-sub{font-size:12px;color:var(--sub);line-height:1.75;margin-top:10px;max-width:900px;}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+.hero-metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;}
+.hero-metric .n{font-size:18px;font-weight:800;color:var(--text);}
+.hero-metric .l{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+.exec-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:14px;}
+.exec-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;}
+.exec-card h3{font-size:13px;margin-bottom:9px;}
+.exec-list{list-style:none;display:grid;gap:7px;}
+.exec-list li{font-size:11.5px;line-height:1.55;color:var(--sub);padding-left:18px;position:relative;}
+.exec-list li::before{content:'✓';position:absolute;left:0;color:var(--blue);font-weight:700;}
+.roadmap-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+.rmstep{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;}
+.rmstep .w{font-size:9px;color:var(--blue);font-weight:700;margin-bottom:4px;}
+.rmstep .t{font-size:11px;font-weight:700;margin-bottom:3px;}
+.rmstep .d{font-size:10px;color:var(--muted);line-height:1.5;}
+@media(max-width:860px){.hero-grid,.roadmap-mini{grid-template-columns:1fr 1fr}.exec-grid{grid-template-columns:1fr}.hero-title{font-size:23px}}
+@media print{.sidenav,.topnav,.hdr{display:none!important}.content{padding:0}.panel{display:block!important;page-break-after:always}.panel:last-child{page-break-after:auto}.layout{display:block}.card,.bbox,.ucrd,.stage-card,.kpi,.bom-card,.ip,.hero,.exec-card{break-inside:avoid}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:860px){
+  .sidenav{display:none;}
+  .topnav{display:block;}
+  .content{padding:14px 14px;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr;}
+  .g2{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .tree-col-hide{display:none;}
+  .tree-child td{padding:10px 8px 10px 24px;}
+  .child-item{font-size:12px;}
+  .child-sub{font-size:11px;line-height:1.65;}
+  .child-tag{font-size:10px;padding:2px 7px;}
+}
+@media(max-width:500px){
+  .g4,.g3{grid-template-columns:1fr;}
+}
+
+
+/* ===== READABILITY TUNING v2: modest font enlargement =====
+   목적: 원본 레이아웃은 유지하면서 화면 가독성만 약 10~14% 개선 */
+html{font-size:17px!important;}
+body{font-size:15px!important;line-height:1.55!important;}
+.content{padding:26px 30px!important;}
+
+/* Header / navigation */
+.brand{font-size:15px!important;}
+.htitle{font-size:10px!important;}
+.hbadge{font-size:9px!important;padding:3px 9px!important;}
+.stab{font-size:13.2px!important;padding:10px 12px!important;}
+.stab-icon{font-size:13px!important;}
+.sidenav-label,.slbl{font-size:10px!important;}
+.ttab{font-size:12px!important;padding:10px 13px!important;}
+
+/* Legend / badges */
+.legend-bar{padding:12px 16px!important;gap:15px!important;}
+.leg-item{font-size:12px!important;}
+.rh,.rm,.rl,.s1,.s2,.s3,.tc,.te,.tt{font-size:10.5px!important;padding:2px 7px!important;}
+.leg-item .rh,.leg-item .rm,.leg-item .rl,.leg-item .s1,.leg-item .s2,.leg-item .s3,.leg-item .tc,.leg-item .te,.leg-item .tt{font-size:10px!important;}
+
+/* Cards / summaries */
+.card,.bbox,.ucrd,.stage-card,.bom-card,.ip{font-size:12.5px!important;}
+.ctitle,.btitle{font-size:14px!important;}
+.csub,.bsub,.ip-body{font-size:12.2px!important;line-height:1.75!important;}
+.ip-title{font-size:10.5px!important;}
+.sc-lbl{font-size:12px!important;}
+.sc-desc{font-size:12px!important;line-height:1.55!important;}
+
+/* Flow chart */
+.fsec-hdr{font-size:10.5px!important;}
+.fc{padding:10px 12px!important;}
+.fc-name{font-size:12.2px!important;line-height:1.35!important;}
+.fc-sub{font-size:10.8px!important;line-height:1.55!important;}
+.ph-num{font-size:10px!important;}
+.ph-name{font-size:13px!important;}
+.ph-item{font-size:10.7px!important;line-height:1.75!important;}
+.ph div[style*="font-size:8.5px"]{font-size:9.8px!important;}
+.ph div[style*="font-size:9px"]{font-size:10.2px!important;}
+
+/* Process LCI */
+.pnav-title{font-size:13px!important;}
+.pnav-sub{font-size:10.8px!important;}
+.pnav-num{font-size:10.8px!important;}
+.pdet-ko{font-size:17px!important;}
+.pdet-en{font-size:12px!important;}
+.ssummary,.stage-key{font-size:12.5px!important;line-height:1.75!important;}
+.lci{padding:8px 11px!important;}
+.lci-dir,.lci-val{font-size:10.5px!important;}
+.lci-name{font-size:13.2px!important;}
+.proc-insight-lbl{font-size:10.3px!important;}
+.proc-insight-list li{font-size:12.2px!important;line-height:1.75!important;}
+
+/* KPI / utility */
+.kpi-lbl{font-size:9.2px!important;}
+.kpi-val{font-size:15.5px!important;}
+.kpi-sub{font-size:10px!important;}
+.u-title{font-size:13px!important;}
+.u-body{font-size:12px!important;line-height:1.75!important;}
+.io-dir{font-size:9.4px!important;}
+.io-name{font-size:12px!important;}
+.io-val{font-size:10.5px!important;}
+
+/* Tables: 가장 작게 보였던 영역 개선 */
+.io-tbl th,.rtbl th,.del-tbl th,.tree-tbl th{font-size:9.5px!important;padding:7px 9px!important;}
+.io-tbl td,.rtbl td,.del-tbl td{font-size:12px!important;padding:9px 9px!important;line-height:1.55!important;}
+.tree-row-parent td{font-size:12.3px!important;padding:10px 9px!important;}
+.tree-child td{font-size:12px!important;line-height:1.62!important;}
+.child-item{font-size:13.5px!important;}
+.child-sub{font-size:12.2px!important;line-height:1.68!important;}
+.child-tag,.customer-tag{font-size:10.5px!important;padding:2px 7px!important;}
+.pct-num{font-size:10px!important;}
+
+/* BOM mini bars */
+.bom-cat{font-size:9.5px!important;}
+.bi{font-size:10.3px!important;}
+
+/* Inline tiny notes that appeared too small */
+[style*="font-size:8px"]{font-size:9.5px!important;}
+[style*="font-size:8.5px"]{font-size:9.8px!important;}
+[style*="font-size:9px"]{font-size:10.2px!important;}
+[style*="font-size:9.5px"]{font-size:10.6px!important;}
+[style*="font-size:10px"]{font-size:11px!important;}
+[style*="font-size:10.5px"]{font-size:11.3px!important;}
+[style*="font-size:11px"]{font-size:12px!important;}
+
+@media(max-width:860px){
+  html{font-size:16px!important;}
+  body{font-size:14.2px!important;}
+  .content{padding:16px 15px!important;}
+  .stab{font-size:12.8px!important;}
+  .io-tbl td,.rtbl td,.del-tbl td,.tree-row-parent td,.tree-child td{font-size:11.5px!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="brand">Semiconductor PCF LCA Dashboard</div>
+  <div class="vsep"></div>
+  <div class="htitle">FULL CONTENT · CONSULTING READY · OSAT PCF</div>
+  <button class="hbadge" onclick="window.print()" title="Print / PDF" style="cursor:pointer;">PRINT / PDF</button>
+</div>
+
+<!-- Mobile top nav -->
+<div class="topnav">
+  <span class="ttab on" onclick="showTab('exec')">Executive</span>
+  <span class="ttab" onclick="showTab('flow')">소재·플로우</span>
+  <span class="ttab" onclick="showTab('process')">공정 LCI</span>
+  <span class="ttab" onclick="showTab('utility')">유틸리티</span>
+  <span class="ttab" onclick="showTab('boundary')">시스템 경계</span>
+  <span class="ttab" onclick="showTab('risk')">공급망 리스크</span>
+  <span class="ttab" onclick="showTab('bom')">BOM 원가</span>
+</div>
+
+<div class="layout">
+
+<!-- PC Side Nav -->
+<nav class="sidenav">
+  <div class="sidenav-label">개요</div>
+  <div class="stab on" onclick="showTab('exec')"><span class="stab-icon">◆</span>Executive Map</div>
+  <div class="sidenav-label">데이터 참고</div>
+  <div class="stab" onclick="showTab('flow')"><span class="stab-icon">↗</span>소재·에너지 플로우</div>
+  <div class="stab" onclick="showTab('process')"><span class="stab-icon">⚙</span>공정 상세 (LCI)</div>
+  <div class="stab" onclick="showTab('utility')"><span class="stab-icon">⚡</span>유틸리티</div>
+  <div class="stab" onclick="showTab('boundary')"><span class="stab-icon">◻</span>시스템 경계</div>
+  <div class="sidenav-label">분석</div>
+  <div class="stab" onclick="showTab('risk')"><span class="stab-icon">⚠</span>공급망 리스크</div>
+  <div class="stab" onclick="showTab('bom')"><span class="stab-icon">₩</span>BOM 원가</div>
+</nav>
+
+<!-- Content -->
+<div class="content">
+
+
+<!-- ===== EXECUTIVE ===== -->
+<div class="panel on" id="tab-exec">
+  <div class="hero">
+    <div class="hero-kicker">Semiconductor Packaging · PCF/LCA Consulting Dashboard</div>
+    <div class="hero-title">OSAT 공정의 소재·에너지·폐기물 흐름을 PCF 산정 가능한 데이터 구조로 전환</div>
+    <div class="hero-sub">본 대시보드는 원본 자료의 모든 상세 항목을 보존하면서, 고객 설명·제안서·PoC 착수 미팅에 바로 사용할 수 있도록 Executive Map을 추가한 Full Enhanced 버전입니다. 핵심은 upstream 원부자재, OSAT 제조 에너지, 폐기물 처리, 공급망 리스크, BOM 원가를 하나의 데이터 수집 체계로 연결하는 것입니다. A1–A3 표기는 이해를 돕기 위한 유사 모듈 표기이며, 실제 산정·검증은 적용 PCR/고객 요구사항을 우선합니다.</div>
+    <div class="hero-grid">
+      <div class="hero-metric"><div class="n">Upstream–Mfg.</div><div class="l">주요 산정 경계</div></div>
+      <div class="hero-metric"><div class="n">P01–P06</div><div class="l">패키징 공정 LCI</div></div>
+      <div class="hero-metric"><div class="n">40–60%</div><div class="l">전력 PCF 기여</div></div>
+      <div class="hero-metric"><div class="n">12 Weeks</div><div class="l">컨설팅 PoC 로드맵</div></div>
+    </div>
+  </div>
+
+  <div class="exec-grid">
+    <div class="exec-card">
+      <h3>컨설팅 관점의 핵심 메시지</h3>
+      <ul class="exec-list">
+        <li><strong>원부자재 PCF:</strong> 기판, EMC, Bonding Wire, 다이 접착재가 upstream material carbon hotspot이며 공급사 1차 데이터 요청 우선순위가 높습니다.</li>
+        <li><strong>제조단계 PCF:</strong> 공정 장비 전력과 클린룸 HVAC 전력, Burn-in 챔버 전력이 OSAT 제조단계의 핵심 배출원입니다.</li>
+        <li><strong>방법론 쟁점:</strong> 고객 제공 웨이퍼 전공정 포함 여부, Yield Loss 배분, 귀금속 회수 크레딧은 고객사와 사전 합의가 필요합니다.</li>
+        <li><strong>시스템화 방향:</strong> BOM, 생산량, 에너지 계량, 폐기물 인계서, 공급사 PCF/EPD 데이터를 월 단위로 연결하면 반복 산정 가능한 PCF 시스템으로 확장 가능합니다.</li>
+      </ul>
+    </div>
+    <div class="exec-card">
+      <h3>데이터 확보 우선순위</h3>
+      <ul class="exec-list">
+        <li><strong>P1:</strong> 기판·EMC·전력·Burn-in 전력</li>
+        <li><strong>P2:</strong> Au/Cu Wire, 폐도금액, 도금 두께·면적</li>
+        <li><strong>P3:</strong> DI Water, N₂, 테이프·필름·Flux</li>
+        <li><strong>P4:</strong> 재활용 크레딧, Yield 배분, 고객 웨이퍼 경계</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="exec-card" style="margin-bottom:14px;border-left:4px solid #2563eb;">
+    <h3>검증 대응 보완 메모</h3>
+    <ul class="exec-list">
+      <li><strong>경계 표기:</strong> A1/A2/A3, C2-C4는 이해를 돕기 위한 유사 모듈 표기입니다. 최종 검증 시에는 ISO 14067, 적용 PCR, 고객사 요구 경계를 우선합니다.</li>
+      <li><strong>Scope 표기:</strong> Scope 1/2/3는 기업 GHG 인벤토리와 PCF 데이터 수집을 연결하기 위한 보조 표기이며, 제품 PCF 결과는 생애주기 단계 기준으로 정리합니다.</li>
+      <li><strong>기능단위:</strong> 실무 보고는 제품 1개 기준을 기본으로 하되, 비교·정규화용으로 1 mm³ package volume 기준을 병행할 수 있습니다.</li>
+      <li><strong>전력 계수:</strong> 한국 전력은 최신 공표값 0.4173 kgCO₂eq/kWh(2023 소비단)를 기본 참고값으로 두고, 고객사·검증기관 요구 시 0.4594 등 지침별 계수를 별도 적용합니다.</li>
+      <li><strong>귀금속:</strong> Au 배출계수는 primary mined gold, recycled gold, refining-only boundary에 따라 수십 배 차이가 날 수 있어 공급사 PCF/DB 경계 확인이 필수입니다.</li>
+    </ul>
+  </div>
+
+  <div class="exec-card" style="margin-bottom:14px;">
+    <h3>12주 추진 로드맵</h3>
+    <div class="roadmap-mini">
+      <div class="rmstep"><div class="w">Week 1–2</div><div class="t">Kick-off & Boundary</div><div class="d">제품군·기능단위·시스템경계·데이터 템플릿 확정</div></div>
+      <div class="rmstep"><div class="w">Week 3–5</div><div class="t">LCI Collection</div><div class="d">BOM, 구매량, 전력, 가스, 폐기물, 생산량 데이터 수집</div></div>
+      <div class="rmstep"><div class="w">Week 6–8</div><div class="t">Modeling & Factor</div><div class="d">DB 매핑, 배출계수 적용, 배분 로직 및 민감도 분석</div></div>
+      <div class="rmstep"><div class="w">Week 9–12</div><div class="t">Dashboard & System</div><div class="d">결과 검토, Hotspot 도출, 시스템 구축 요건 정의</div></div>
+    </div>
+  </div>
+
+  <div class="legend-bar">
+    <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span>다음 탭부터 원본의 상세 내용이 모두 포함되어 있습니다.</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#059669;"></span>소재·플로우 / 공정 LCI / 유틸리티 / 시스템 경계 / 공급망 리스크 / BOM 원가</span>
+  </div>
+</div>
+
+<!-- ===== FLOW ===== -->
+<div class="panel" id="tab-flow">
+
+  <!-- 범례 -->
+  <div class="legend-bar">
+    <span class="leg-item"><span class="leg-dot" style="background:#fee2e2;border:1px solid #fca5a5;"></span><span class="rh" style="font-size:9px;">고위험</span> 공급 집중도 高</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fef9c3;border:1px solid #fde047;"></span><span class="rm" style="font-size:9px;">중간</span> 일부 대안 존재</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#dcfce7;border:1px solid #86efac;"></span><span class="rl" style="font-size:9px;">안정</span> 다수 공급처</span>
+    <div class="leg-sep"></div>
+    <span class="leg-item"><span class="leg-dot" style="background:#dcfce7;border:1px solid #86efac;"></span><span class="s1" style="font-size:9px;">Scope 1</span> 직접 배출</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#eff6ff;border:1px solid #93c5fd;"></span><span class="s2" style="font-size:9px;">Scope 2</span> 간접 전력</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#f5f3ff;border:1px solid #c4b5fd;"></span><span class="s3" style="font-size:9px;">Scope 3</span> 공급망 배출</span>
+    <div class="leg-sep"></div>
+    <span class="leg-item"><span class="leg-dot" style="background:#dcfce7;border:1px solid #86efac;"></span><span class="tc" style="font-size:9px;">1차</span> 실측 데이터</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fef9c3;border:1px solid #fde047;"></span><span class="te" style="font-size:9px;">추정</span> 계산값</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fee2e2;border:1px solid #fca5a5;"></span><span class="tt" style="font-size:9px;">TBD</span> 미정</span>
+  </div>
+
+  <div class="scope-row">
+    <div class="scope-chip" style="background:#eff6ff;border:1px solid #bfdbfe;">
+      <div class="sc-lbl" style="color:#1e40af;">Upstream Materials <span class="s3">Scope 3</span></div>
+      <div class="sc-desc">원부자재 제조 전 단계 — 기판·EMC 공급사 1차 데이터 요청 핵심 · A1 유사 표기</div>
+    </div>
+    <div class="scope-chip" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+      <div class="sc-lbl" style="color:#166534;">OSAT Manufacturing <span class="s1">Scope 1+2</span></div>
+      <div class="sc-desc">공장 제조단계 배출 — 전력 배출계수가 PCF의 40~60% 좌우</div>
+    </div>
+    <div class="scope-chip" style="background:#fff1f2;border:1px solid #fecdd3;">
+      <div class="sc-lbl" style="color:#9f1239;">Waste / Downstream <span class="s3">Scope 3</span></div>
+      <div class="sc-desc">폐기물 처리 단계 — 폐도금액(지정폐기물) 처리 배출량 포함 필수</div>
+    </div>
+  </div>
+
+  <div class="slbl">물질흐름 (Upstream 원자재 → OSAT 공정 → 완제품 + 폐기물)</div>
+  <div class="flow-wrap">
+  <div class="flow-row">
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Upstream 원자재</div>
+      <div class="fc" style="border-color:#e2e8f0;"><div class="fc-name"><span class="rh">고</span> 고객 제공 Die</div><div class="fc-sub">기본 cut-off · 고객 요구 시 별도 upstream module</div></div>
+      <div class="fc" style="border-color:#e2e8f0;"><div class="fc-name"><span class="rm">중</span> Package Substrate</div><div class="fc-sub">BT / ABF — 일본·한국</div></div>
+      <div class="fc" style="border-color:#e2e8f0;"><div class="fc-name"><span class="rm">중</span> EMC 봉지재</div><div class="fc-sub">SiO₂ filler 85%+</div></div>
+      <div class="fc" style="border-color:#e2e8f0;"><div class="fc-name"><span class="rh">고</span> Bonding Wire</div><div class="fc-sub">Au ~$65/g · Cu PCC</div></div>
+    </div>
+    <div class="farrow">›</div>
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#f5f3ff;color:#6b21a8;border:1px solid #ddd6fe;">부자재·소모품</div>
+      <div class="fc" style="border-color:#ede9fe;"><div class="fc-name">BG Tape + DAF</div><div class="fc-sub">UV 탈착형 보호필름</div></div>
+      <div class="fc" style="border-color:#ede9fe;"><div class="fc-name">도금 화학약품</div><div class="fc-sub">Ni/Pd/Au 무전해도금</div></div>
+      <div class="fc" style="border-color:#ede9fe;"><div class="fc-name">Flux · 릴리즈 필름</div><div class="fc-sub">VOC 발생 → RTO</div></div>
+    </div>
+    <div class="farrow">›</div>
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;">에너지</div>
+      <div class="fc" style="border-color:#fee2cc;"><div class="fc-name">전력 (Electricity)</div><div class="fc-sub">공정+HVAC <span class="s2">S.2</span></div></div>
+      <div class="fc" style="border-color:#fee2cc;"><div class="fc-name">N₂ · DI Water</div><div class="fc-sub">퍼지·세정·냉각</div></div>
+      <div class="fc" style="border-color:#fee2cc;"><div class="fc-name">가스·스팀</div><div class="fc-sub">큐어링 175°C <span class="s1">S.1</span></div></div>
+    </div>
+    <div class="farrow">›</div>
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;">A3 공정</div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P01 웨이퍼 준비</div><div class="fc-sub">Backgrind+DAF+Dicing</div></div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P02 다이 접착</div><div class="fc-sub">에폭시 150–175°C</div></div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P03 와이어 본딩</div><div class="fc-sub">Au/Cu 초음파</div></div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P04 몰딩</div><div class="fc-sub">EMC Transfer 175°C</div></div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P05 도금·마킹</div><div class="fc-sub">ENEPIG+레이저</div></div>
+      <div class="fc" style="border-color:#d1fae5;"><div class="fc-name" style="color:#166534;">P06 테스트</div><div class="fc-sub">EDS·Burn-in 125°C</div></div>
+    </div>
+    <div class="farrow">›</div>
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">Output</div>
+      <div class="fc" style="border-color:#fef3c7;"><div class="fc-name">패키지 칩</div><div class="fc-sub">기능단위·배분 기준</div></div>
+      <div class="fc" style="border-color:#fef3c7;"><div class="fc-name">Au/Cu 스크랩</div><div class="fc-sub">귀금속 회수 크레딧</div></div>
+    </div>
+    <div class="farrow">›</div>
+    <div class="fsec">
+      <div class="fsec-hdr" style="background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;">폐기물</div>
+      <div class="fc" style="border-color:#fecdd3;"><div class="fc-name"><span class="rh">지정</span> 폐도금액</div><div class="fc-sub">Ni/Pd/Au — 위탁처리</div></div>
+      <div class="fc" style="border-color:#fecdd3;"><div class="fc-name">VOC·EMC 스크랩</div><div class="fc-sub">RTO 연소 or 매립</div></div>
+      <div class="fc" style="border-color:#fecdd3;"><div class="fc-name">Si 더스트 폐수</div><div class="fc-sub">중화·침전 후 방류</div></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="slbl" style="margin-top:18px;">공정 단계별 소재·에너지 집중도</div>
+  <div style="margin-bottom:6px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+    <span style="font-size:9px;color:var(--muted);">■ <span style="color:#2563eb;">소재</span> &nbsp;■ <span style="color:#d97706;">에너지</span> &nbsp;■ <span style="color:#dc2626;">폐기물</span> &nbsp;— 각 공정의 PCF 기여 비중 추정치</span>
+  </div>
+  <div class="phases">
+    <div class="ph"><div class="ph-bar" style="background:#3b82f6;"></div>
+      <div class="ph-num">P01</div><div class="ph-name">Wafer Prep</div>
+      <div class="ph-item">BG Tape·DI Water</div><div class="ph-item">Si 더스트 폐수</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:15%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:20%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:25%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~8%</strong></div>
+      </div>
+    </div>
+    <div class="ph"><div class="ph-bar" style="background:#8b5cf6;"></div>
+      <div class="ph-num">P02</div><div class="ph-name">Die Attach</div>
+      <div class="ph-item">에폭시·Ag filler</div><div class="ph-item">큐어링 열에너지</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:60%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:25%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:10%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~15%</strong></div>
+      </div>
+    </div>
+    <div class="ph"><div class="ph-bar" style="background:#d97706;"></div>
+      <div class="ph-num">P03</div><div class="ph-name">Wire Bond</div>
+      <div class="ph-item">Au/Cu 귀금속</div><div class="ph-item">초음파 전력</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:85%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:10%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:5%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~25%</strong></div>
+      </div>
+    </div>
+    <div class="ph"><div class="ph-bar" style="background:#059669;"></div>
+      <div class="ph-num">P04</div><div class="ph-name">Molding</div>
+      <div class="ph-item">EMC 최대 소비</div><div class="ph-item">175°C 고열</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:70%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:55%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:20%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~20%</strong></div>
+      </div>
+    </div>
+    <div class="ph"><div class="ph-bar" style="background:#2563eb;"></div>
+      <div class="ph-num">P05</div><div class="ph-name">Plating</div>
+      <div class="ph-item">Ni/Pd/Au 도금액</div><div class="ph-item">폐도금액 발생</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:30%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:20%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:65%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~12%</strong></div>
+      </div>
+    </div>
+    <div class="ph"><div class="ph-bar" style="background:#ea580c;"></div>
+      <div class="ph-num">P06</div><div class="ph-name">Test</div>
+      <div class="ph-item">Burn-in 전력</div><div class="ph-item">소켓·트레이 소모</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">소재</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:5%;height:100%;background:#2563eb;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">에너지</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:4px;"><div style="width:90%;height:100%;background:#d97706;border-radius:3px;"></div></div>
+        <div style="font-size:8.5px;color:var(--muted);margin-bottom:2px;">폐기물</div>
+        <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-bottom:6px;"><div style="width:10%;height:100%;background:#dc2626;border-radius:3px;"></div></div>
+        <div style="font-size:9px;color:var(--muted);">PCF 기여 <strong style="color:var(--text);">~20%</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROCESS LCI ===== -->
+<div class="panel" id="tab-process">
+<style>
+.proc-layout{display:flex;gap:0;min-height:500px;}
+.proc-nav{width:200px;flex-shrink:0;border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:4px;background:var(--surf);border-radius:8px 0 0 8px;}
+.proc-nav-hint{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:6px;}
+.pnav{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:all .15s;}
+.pnav:hover{background:var(--bg);}
+.pnav.on{background:var(--blue3);border-color:rgba(37,99,235,.2);}
+.pnav-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;}
+.pnav-label{flex:1;}
+.pnav-title{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;}
+.pnav-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.pnav.on .pnav-title{color:var(--blue);}
+.proc-detail{flex:1;padding:20px 24px;background:var(--surf);border:1px solid var(--line);border-left:none;border-radius:0 8px 8px 0;min-width:0;}
+.pdet{display:none;}
+.pdet.on{display:block;}
+.pdet-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+.pdet-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.pdet-ko{font-size:16px;font-weight:700;color:var(--text);}
+.pdet-en{font-size:11px;color:var(--muted);margin-top:2px;}
+.proc-insight-lbl{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:12px 0 6px;}
+.proc-insight-list{list-style:none;margin-left:4px;}
+.proc-insight-list li{font-size:11.5px;color:var(--sub);padding-left:14px;position:relative;line-height:1.75;margin-bottom:3px;}
+.proc-insight-list li::before{content:'·';position:absolute;left:4px;color:var(--blue);font-weight:700;}
+.stage-key{font-size:11.5px;color:#166534;background:#f0fdf4;border-radius:7px;padding:9px 13px;margin-bottom:10px;line-height:1.6;border-left:3px solid #86efac;}
+/* mobile: stack vertically */
+@media(max-width:860px){
+  .proc-layout{flex-direction:column;}
+  .proc-nav{width:100%;border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;border-radius:8px 8px 0 0;padding:8px;}
+  .proc-detail{border-left:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;}
+  .pnav{padding:6px 8px;}
+  .pnav-sub{display:none;}
+}
+</style>
+
+<div class="ip" style="margin-bottom:14px;"><div class="ip-title">PCF 데이터 수집 원칙</div><div class="ip-body">1차 데이터(실측) 우선, 없으면 ecoinvent·JEITA 2차 데이터 대체. 와이어본딩 기준 — 플립칩·Fan-out은 P02·P03 항목이 달라짐.</div></div>
+
+<div class="legend-bar" style="margin-bottom:16px;">
+  <span style="font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.06em;">LCI 항목</span>
+  <div class="leg-sep"></div>
+  <span class="leg-item"><span class="leg-dot" style="background:#2563eb;border-radius:50%;"></span>INPUT 투입 원료·소재</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#059669;border-radius:50%;"></span>UTILITY 전력·용수·가스</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#dc2626;border-radius:50%;"></span>OUTPUT 산출물</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#d97706;border-radius:50%;"></span>부산물 (귀금속 회수 등)</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#8890a8;border-radius:50%;"></span>WASTE 폐기물·배출</span>
+  <div class="leg-sep"></div>
+  <span class="leg-item"><span class="tc" style="font-size:9px;">확정</span> 실측·공급사 데이터</span>
+  <span class="leg-item"><span class="te" style="font-size:9px;">추정</span> 계산·업계 일반</span>
+  <span class="leg-item"><span class="tt" style="font-size:9px;">TBD</span> 데이터 미확보</span>
+</div>
+
+<div class="proc-layout">
+  <!-- 왼쪽 P1~P6 네비 -->
+  <div class="proc-nav">
+    <div class="proc-nav-hint">공정 단계</div>
+    <div class="pnav on" onclick="selProc('p1',this)"><div class="pnav-num" style="background:#2563eb;">P1</div><div class="pnav-label"><div class="pnav-title">웨이퍼 준비</div><div class="pnav-sub">Backgrind + Dicing</div></div></div>
+    <div class="pnav" onclick="selProc('p2',this)"><div class="pnav-num" style="background:#7c3aed;">P2</div><div class="pnav-label"><div class="pnav-title">다이 접착</div><div class="pnav-sub">Die Attach</div></div></div>
+    <div class="pnav" onclick="selProc('p3',this)"><div class="pnav-num" style="background:#d97706;">P3</div><div class="pnav-label"><div class="pnav-title">와이어 본딩</div><div class="pnav-sub">Wire Bonding</div></div></div>
+    <div class="pnav" onclick="selProc('p4',this)"><div class="pnav-num" style="background:#059669;">P4</div><div class="pnav-label"><div class="pnav-title">몰딩</div><div class="pnav-sub">EMC Transfer</div></div></div>
+    <div class="pnav" onclick="selProc('p5',this)"><div class="pnav-num" style="background:#1d4ed8;">P5</div><div class="pnav-label"><div class="pnav-title">도금·마킹</div><div class="pnav-sub">ENEPIG + Laser</div></div></div>
+    <div class="pnav" onclick="selProc('p6',this)"><div class="pnav-num" style="background:#ea580c;">P6</div><div class="pnav-label"><div class="pnav-title">테스트</div><div class="pnav-sub">EDS · Burn-in</div></div></div>
+  </div>
+
+  <!-- 오른쪽 상세 -->
+  <div class="proc-detail">
+
+    <div class="pdet on" id="pdet-p1">
+      <div class="pdet-header"><div class="pdet-num" style="background:#2563eb;">P1</div><div><div class="pdet-ko">웨이퍼 준비 (Backgrind + Dicing)</div><div class="pdet-en">Wafer Backgrind · DAF Mount · Singulation</div></div></div>
+      <div class="ssummary">웨이퍼 후면을 연마(Backgrind)하여 두께를 100–200μm로 줄이고, DAF(Die Attach Film) 테이프를 부착한다. 마치 얇은 유리를 더 얇게 갈아내는 작업으로, 완성 패키지의 박형화를 위해 반드시 필요한 첫 단계다.</div>
+      <div class="stage-key">📌 PCF 핵심: 백그라인드 냉각수(DI Water) 사용량, BG 테이프·DAF 필름 소비량, Si 더스트 함유 폐수 처리 배출량이 주요 인벤토리 항목.</div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Backgrind Tape (UV 탈착형)</div><div class="lci-val">~0.5–1.0 장/lot (wafer 단위) · Mitsui / Furukawa</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">DAF (Die Attach Film)</div><div class="lci-val">웨이퍼 1장당 1매 · Hitachi Chem.</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">DI Water (냉각·세정)</div><div class="lci-val">1–2 L/min · SEMI 공정기준</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">전력 (그라인더·다이서)</div><div class="lci-val">~0.3 kWh/wfr · 업계 일반</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot di" style="background:#059669;"></div><div class="lci-body"><div class="lci-dir">OUTPUT</div><div class="lci-name">박형 웨이퍼 (DAF 부착) → P02</div><div class="lci-val">Mass balance</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot dw"></div><div class="lci-body"><div class="lci-dir">WASTE</div><div class="lci-name">Si 더스트 함유 폐수</div><div class="lci-val">중화·침전 후 위탁처리</div></div><span class="tt">TBD</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>DI Water 소비량 — 공장 용수 계량기 월별 데이터 확보 가능</li>
+        <li>폐수 발생량 및 Si 함유 농도 — 환경관리 부서 측정값 요청</li>
+        <li>DAF·BG 테이프 구매량 — 구매팀 월간 발주 기록</li>
+      </ul>
+      <div class="proc-insight-lbl" style="margin-top:12px;">현장 인사이트</div>
+      <ul class="proc-insight-list">
+        <li><strong>주의:</strong> DI Water 온도 편차가 ±2°C 이상이면 웨이퍼 열팽창 불균일 → 미세 크랙 발생 가능.</li>
+        <li><strong>운전 변수:</strong> 그라인딩 속도 증가 시 Si 더스트 비례 증가 → 필터 교체 주기 단축 필요.</li>
+        <li><strong>설비·조건:</strong> Backgrinder · DAF Laminator · UV Irradiator / 두께 목표 100–200μm, 20±1°C.</li>
+      </ul>
+    </div>
+
+    <div class="pdet" id="pdet-p2">
+      <div class="pdet-header"><div class="pdet-num" style="background:#7c3aed;">P2</div><div><div class="pdet-ko">다이 접착 (Die Attach)</div><div class="pdet-en">Epoxy / DAF Die Bonding + Cure 150–175°C</div></div></div>
+      <div class="ssummary">절단된 다이를 기판 또는 리드프레임에 Ag filler 함유 에폭시로 부착 후 큐어링 오븐에서 열경화. Ag filler 함량 80–90%로 귀금속 가격 변동이 원가에 직접 영향.</div>
+      <div class="stage-key">📌 Ag filler 에폭시가 BOM 비중 높음 — Ag 함량(%)과 사용량 실측 필수. 큐어링 오븐 전력은 다수 제품 공유 → 배분 방법 명확화 필요.</div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">에폭시 다이 어태치 페이스트 (Ag filler 80–90%)</div><div class="lci-val">수 mg/die · Henkel / Namics</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">기판 / 리드프레임</div><div class="lci-val">1 ea/pkg · Ibiden / Shinko</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Flux (활성화제)</div><div class="lci-val">소량 · 업계 일반</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">전력 (큐어링 오븐)</div><div class="lci-val">~0.5 kWh/batch · 배분 필요</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">N₂ 가스 (산화 방지)</div><div class="lci-val">소량 · SEMI 공정기준</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot dw"></div><div class="lci-body"><div class="lci-dir">WASTE</div><div class="lci-name">VOC (Flux 휘발)</div><div class="lci-val">ppb 수준 · 측정 필요</div></div><span class="tt">TBD</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>에폭시 구매량 × Ag filler 함량 — 공급사 TDS(기술 데이터시트) 확인</li>
+        <li>큐어링 오븐 전력계 설치 or 장비 사양서 기반 추정</li>
+        <li>플립칩/솔더범프 타입인 경우 이 단계 생략 → 언더필 공정으로 대체</li>
+      </ul>
+      <div class="proc-insight-lbl" style="margin-top:12px;">현장 인사이트</div>
+      <ul class="proc-insight-list">
+        <li><strong>주의:</strong> 큐어링 오븐 내부 온도 분포 ±5°C 이상이면 경화 불균일 → 접착강도 편차 → 신뢰성 시험 탈락.</li>
+        <li><strong>운전 변수:</strong> 큐어링 온도 1°C 상승 시 경화 시간 ~10% 단축 가능하나 기판 휨(warpage) 위험 증가.</li>
+        <li><strong>설비·조건:</strong> Die Bonder · Curing Oven · N₂ Purge / 150–175°C, 1–2시간.</li>
+      </ul>
+    </div>
+
+    <div class="pdet" id="pdet-p3">
+      <div class="pdet-header"><div class="pdet-num" style="background:#d97706;">P3</div><div><div class="pdet-ko">와이어 본딩 (Wire Bonding)</div><div class="pdet-en">Au/Cu Thermosonic · 150–220°C · 60–120 kHz</div></div></div>
+      <div class="ssummary">다이의 본딩 패드와 기판 리드를 Au·Cu 와이어로 초음파+열을 이용해 연결. Au wire는 안정성 높지만 고가($2,000+/oz), Cu wire는 저렴하지만 N₂/Forming Gas 분위기 필요.</div>
+      <div class="stage-key">📌 Au wire 사용량은 upstream 귀금속 채굴·정제 단계 배출량으로 연결. Cu/PCC wire 전환은 원가와 carbon hotspot 저감 효과가 크지만, 정량 저감률은 적용 DB와 금 원료 경계에 따라 달라짐.</div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Au Wire (99.99%, Ø15–75 μm)</div><div class="lci-val">μg–mg/unit 수준 · 직경×길이×본딩 수×밀도로 산정</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Cu Wire (Pd 코팅, PCC)</div><div class="lci-val">Au 대체 시 · Nippon Micrometal</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">N₂ / Forming Gas (Cu wire 시)</div><div class="lci-val">연속 공급 · SEMI 공정기준</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">전력 (본더·Chuck 히터)</div><div class="lci-val">~0.2 kWh/1k wire · 업계 일반</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot dw" style="background:#d97706;"></div><div class="lci-body"><div class="lci-dir">부산물</div><div class="lci-name">Au/Cu 스크랩 (귀금속 회수)</div><div class="lci-val">회수 가능 · 귀금속 리파이너</div></div><span class="tc">확정</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>와이어 구매량(kg/월) 및 직경·재질 — 구매팀 + BOM 일치 확인</li>
+        <li>Au 스크랩 회수량 및 처리 업체 — 시스템 확장 시 크레딧 계산</li>
+        <li>Au 배출계수는 primary mined/recycled/refining-only 경계를 구분하여 ecoinvent 또는 공급사 PCF 적용</li>
+      </ul>
+      <div class="proc-insight-lbl" style="margin-top:12px;">현장 인사이트</div>
+      <ul class="proc-insight-list">
+        <li><strong>주의:</strong> Cu wire는 Al 패드와 IMC 성장 속도가 빨라 고온 신뢰성 시험에서 불리 — 패드 설계 변경 필요.</li>
+        <li><strong>운전 변수:</strong> Chuck 온도 1°C 변화 시 Pull strength 약 2% 변동 — 온도 제어 정밀도가 품질 핵심.</li>
+        <li><strong>설비·조건:</strong> Wire Bonder · Chuck 히터 / 150–220°C, 60–120 kHz.</li>
+      </ul>
+    </div>
+
+    <div class="pdet" id="pdet-p4">
+      <div class="pdet-header"><div class="pdet-num" style="background:#059669;">P4</div><div><div class="pdet-ko">몰딩 (EMC Transfer Molding)</div><div class="pdet-en">Epoxy Molding Compound · 175°C · SiO₂ filler 85%</div></div></div>
+      <div class="ssummary">다이·와이어·기판 전체를 EMC로 봉지. SiO₂ filler 85%+ 함유로 열팽창계수를 실리콘과 맞추고, 외부 충격·습기로부터 다이를 보호. Post-cure까지 포함하면 에너지 소비가 두 번째로 큰 공정.</div>
+      <div class="stage-key">📌 EMC는 무게 기준 최대 원재료. SiO₂ 채굴·분쇄 단계 A1 배출량이 핵심. filler 입자 크기 불균일 시 void 발생 → 신뢰성 탈락.</div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">EMC (Epoxy Molding Compound)</div><div class="lci-val">100–500 mg/unit · Sumitomo / Kyocera</div></div><span class="tc">확정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 소모품</div><div class="lci-name">릴리즈 필름 (이형 필름)</div><div class="lci-val">롤당 소모 · 주기적 교체</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">몰딩 프레스 전력</div><div class="lci-val">~0.15–0.4 kWh/unit · 장비 사양 추정</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot dw"></div><div class="lci-body"><div class="lci-dir">WASTE</div><div class="lci-name">EMC 스크랩 (컬·런너, 불량 봉지체)</div><div class="lci-val">산업폐기물 — 소각 시 에폭시 연소 CO₂ 산정</div></div><span class="tt">TBD</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>EMC 구매량(kg/월) 및 공급사 EPD or PCF 데이터 요청 — Sumitomo·Kyocera</li>
+        <li>EMC 스크랩 발생량 및 처리 방법(매립/소각) — 폐기물 인계 서류 기반</li>
+        <li>Fanless 패키지(WLP, QFN) 경우 EMC 중량 감소 — 별도 BOM 확인</li>
+      </ul>
+      <div class="proc-insight-lbl" style="margin-top:12px;">현장 인사이트</div>
+      <ul class="proc-insight-list">
+        <li><strong>주의:</strong> 금형 온도 불균일 시 수지 흐름 편차 → 와이어 변형(wire sweep) 발생.</li>
+        <li><strong>운전 변수:</strong> 트랜스퍼 압력·속도 조합이 void·미충전 결정 — 공정 DOE 필수.</li>
+        <li><strong>설비·조건:</strong> Transfer Molding Press / 175°C, 90초 성형, Post-cure 175°C 4–8시간.</li>
+      </ul>
+    </div>
+
+    <div class="pdet" id="pdet-p5">
+      <div class="pdet-header"><div class="pdet-num" style="background:#1d4ed8;">P5</div><div><div class="pdet-ko">도금·마킹 (ENEPIG + Laser Mark)</div><div class="pdet-en">Ni/Pd/Au Electroless Plating + Laser Marking</div></div></div>
+      <div class="ssummary">기판 리드 또는 리드프레임에 Ni/Pd/Au 무전해도금 처리(ENEPIG). 솔더 접합성·내산화성 확보 후 레이저로 로트·마킹. 폐도금액은 Ni·Pd·Au 함유 지정폐기물.</div>
+      <div class="stage-key">📌 폐도금액 처리 배출량이 주요 PCF 항목. Pd·Au 도금 두께(nm)와 면적으로 사용량 역산 가능. 처리업체 배출계수 확인 필요.</div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Ni 도금액 (황산니켈 베이스, 3–5μm)</div><div class="lci-val">도금 두께 × 면적 역산 · Atotech</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Pd 도금액 (0.05–0.1μm)</div><div class="lci-val">극미량 — 러시아·남아공 원료</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Au 도금액 (Immersion, 0.03–0.05μm)</div><div class="lci-val">회수 가능 → 크레딧 검토</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">전력 (도금조·레이저)</div><div class="lci-val">~0.05–0.15 kWh/unit</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot dw"></div><div class="lci-body"><div class="lci-dir">WASTE · 지정폐기물</div><div class="lci-name">폐도금액 (Ni/Pd/Au 함유)</div><div class="lci-val">전문처리업체 위탁 · PCE 인계서 의무</div></div><span class="tc">확정</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>폐도금액 발생량(L/월) 및 처리 업체 — 지정폐기물 인계서 기반</li>
+        <li>Ni·Pd·Au 도금 두께(TDS 기준) × 도금 면적 → 귀금속 투입량 역산</li>
+        <li>처리 업체 배출계수 없으면 ecoinvent nickel plating 프록시 사용</li>
+      </ul>
+    </div>
+
+    <div class="pdet" id="pdet-p6">
+      <div class="pdet-header"><div class="pdet-num" style="background:#ea580c;">P6</div><div><div class="pdet-ko">테스트 / Burn-in</div><div class="pdet-en">EDS · Final Test · Burn-in 125°C · 48–168h</div></div></div>
+      <div class="ssummary">전기적 특성 검사(EDS, Final Test) 및 Burn-in 에이징(125°C, 48–168h). 불량 칩 선별 — Yield Loss가 PCF 배분 방법론 핵심 변수. 전력 집약도 최고 공정.</div>
+      <div class="stage-key">📌 Burn-in은 단일 공정 중 최대 전력 소비 후보. 챔버 kW × 가동시간 × 부하율 ÷ 양품 수량으로 계산. Yield rate(불량률) → 배분 방법론 결정 필요.</div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">Burn-in 챔버 전력</div><div class="lci-val">챔버 kW × 에이징시간 × 부하율 / 양품 수량</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">테스터 전력 (EDS · Final)</div><div class="lci-val">~0.01–0.05 kWh/unit</div></div><span class="te">추정</span></div>
+      <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 소모품</div><div class="lci-name">테스트 소켓·트레이</div><div class="lci-val">교체 주기 × 단가 기반 배분</div></div><span class="tt">TBD</span></div>
+      <div class="lci"><div class="dot dw"></div><div class="lci-body"><div class="lci-dir">WASTE</div><div class="lci-name">불량 칩 (Yield Loss)</div><div class="lci-val">PCF 배분 — 기능단위 기준 처리</div></div><span class="tt">TBD</span></div>
+      <div class="proc-insight-lbl">수집 우선순위</div>
+      <ul class="proc-insight-list">
+        <li>Burn-in 챔버 사양/실측 kW × 가동시간 × 부하율 ÷ 양품 수량 — 제조부 설비 담당자 확인</li>
+        <li>Yield rate(불량률) → 불량 칩 발생량 산정 → PCF 배분 방법론 결정</li>
+        <li>소켓·트레이 교체 기록 — 소모품 구매 대장 확인</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== UTILITY ===== -->
+<div class="panel" id="tab-utility">
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-lbl">전력 PCF 기여</div><div class="kpi-val">40–60%</div><div class="kpi-sub">총 PCF 중 전력 비중</div></div>
+    <div class="kpi"><div class="kpi-lbl">클린룸 간접전력</div><div class="kpi-val">~50%</div><div class="kpi-sub">HVAC·공조 포함</div></div>
+    <div class="kpi"><div class="kpi-lbl">DI Water</div><div class="kpi-val">200–500L</div><div class="kpi-sub">웨이퍼 1장 기준</div></div>
+    <div class="kpi"><div class="kpi-lbl">한국 전력계수</div><div class="kpi-val">0.4173</div><div class="kpi-sub">kgCO₂eq/kWh (2023 소비단)</div></div>
+  </div>
+  <div class="ucrd"><div class="u-hdr"><div class="u-num">01</div><div class="u-title">전력 (Electricity)</div></div><div class="u-body">공정 장비 + 클린룸 HVAC. 최신 공표 참고값은 0.4173 kgCO₂eq/kWh(2023 소비단)이며, 배출권거래제·고객사·검증기관 기준에 따라 0.4594 등 별도 계수 적용 가능. 재생에너지 조달분은 market-based 계수 적용 가능하되 location-based 결과 병행 보고 권장.<div style="margin-top:10px;"><div class="io-row"><div class="io-dir">IN</div><div><div class="io-name">계통 전력</div><div class="io-val">공장 전력계(kWh/월) → 생산량 배분</div></div></div><div class="io-row"><div class="io-dir">OUT</div><div><div class="io-name">CO₂ (Scope 2)</div><div class="io-val">kWh × 배출계수</div></div></div></div></div></div>
+  <div class="ucrd"><div class="u-hdr"><div class="u-num">02</div><div class="u-title">순수·초순수 (DI Water / UPW)</div></div><div class="u-body">세정·냉각 대량 사용. 순수 제조 에너지(RO·EDI) 포함 검토. 폐수 중화·침전 후 방류.<div style="margin-top:10px;"><div class="io-row"><div class="io-dir">IN</div><div><div class="io-name">수돗물 + RO 전력</div><div class="io-val">수도 계량기 + RO 장비 사양</div></div></div><div class="io-row"><div class="io-dir">OUT</div><div><div class="io-name">Si 슬러리 폐수</div><div class="io-val">슬러지 탈수 → 위탁처리</div></div></div></div></div></div>
+  <div class="ucrd"><div class="u-hdr"><div class="u-num">03</div><div class="u-title">산업가스 (N₂ · CDA)</div></div><div class="u-body">클린룸 양압·퍼지 N₂. CDA는 공압 장비 동력원. PSA 생성 vs 액체 N₂ 구매에 따라 배출계수 상이.<div style="margin-top:10px;"><div class="io-row"><div class="io-dir">IN</div><div><div class="io-name">N₂ (PSA or 액체)</div><div class="io-val">m³/월 — 구매기록 or 계량기</div></div></div><div class="io-row"><div class="io-dir">IN</div><div><div class="io-name">컴프레서 전력 (CDA)</div><div class="io-val">kW × 가동시간</div></div></div></div></div></div>
+  <div class="ucrd"><div class="u-hdr"><div class="u-num">04</div><div class="u-title">폐가스 처리 (RTO · Scrubber)</div></div><div class="u-body">VOC 처리용 RTO — LNG/LPG 연소는 Scope 1. 산성 폐가스 스크러버 폐액 관리.<div style="margin-top:10px;"><div class="io-row"><div class="io-dir">IN</div><div><div class="io-name">연료 (LNG/LPG)</div><div class="io-val">월 소비량 Nm³ or kg — Scope 1</div></div></div><div class="io-row"><div class="io-dir">OUT</div><div><div class="io-name">CO₂ (Scope 1)</div><div class="io-val">연료 발열량 × 국가 배출계수</div></div></div></div></div></div>
+</div>
+
+<!-- ===== BOUNDARY ===== -->
+<div class="panel" id="tab-boundary">
+  <div class="bbox">
+    <div class="btitle">시스템 경계 (System Boundary)</div>
+    <div class="bsub">ISO 14040/14044 · ISO 14067 · 적용 PCR/고객 요구사항 우선 · A1/A2/A3는 이해 보조용 유사 모듈 표기</div>
+    <div class="g2">
+      <div class="sys-box" style="border-color:#bbf7d0;"><div class="sys-lbl" style="color:#166534;">포함 (IN SCOPE)</div><div class="sys-item">Upstream · 원부자재 제조 전 단계</div><div class="sys-item">Transport · 원자재 운송</div><div class="sys-item">Manufacturing · 전력·가스·용수 직접 투입</div><div class="sys-item">Waste treatment · 폐기물 처리 배출</div></div>
+      <div class="sys-box" style="border-color:#fecdd3;"><div class="sys-lbl" style="color:#9f1239;">제외 or 선택적</div><div class="sys-item">고객 제공 wafer/die 전공정 — 기본 cut-off, 요청 시 별도 module</div><div class="sys-item">Use phase · 사용 단계 전력</div><div class="sys-item">자본재 감가상각 (보통 생략)</div><div class="sys-item">Yield 불량 배분 — 방법론 필요</div></div>
+    </div>
+    <div class="ip" style="margin-top:10px;margin-bottom:0;"><div class="ip-title">반도체 PCF 특수 쟁점 (IEC TR 63149)</div><div class="ip-body"><strong>① 고객 웨이퍼 경계:</strong> OSAT packaging service PCF는 통상 gate-in 이전 wafer fabrication을 cut-off 처리하되, 최종 반도체 제품 PCF 요구 시 별도 upstream module로 연결.<br><strong>② Yield Loss 배분:</strong> ISO 14040 §14 배분 or 시스템 확장.<br><strong>③ 귀금속 재활용 크레딧:</strong> 시스템 확장법 — 결과 ±10~20% 변동.</div></div>
+  </div>
+
+  <div class="bbox">
+    <div class="btitle">전체 Input/Output 요약</div>
+    <div class="bsub">기능단위: 기본 보고 단위는 패키지 칩 1개, 비교·정규화 단위는 1 mm³ package volume 병행 가능</div>
+    <div style="overflow-x:auto;">
+    <table class="io-tbl" style="min-width:520px;">
+      <thead><tr><th>항목</th><th>구분</th><th>대표 데이터 범위</th><th>1차/2차</th><th>Scope</th></tr></thead>
+      <tbody>
+        <tr><td>Package Substrate</td><td><span class="rh">원자재</span></td><td>BOM 중량 기반 (g/unit)</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>EMC (봉지재)</td><td><span class="rh">원자재</span></td><td>100–500 mg/unit</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>Au/Cu Bonding Wire</td><td><span class="rh">원자재</span></td><td>μg–mg/unit, 대형·고핀수 패키지는 mg 가능</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>다이 접착 에폭시</td><td><span class="rh">원자재</span></td><td>5–20 mg/unit</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>도금 화학약품 (Ni/Pd/Au)</td><td><span class="rm">부자재</span></td><td>두께×면적 역산</td><td><span class="te">추정</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>BG 테이프·DAF 필름</td><td><span class="rl">부자재</span></td><td>장당 소모 기록</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td></tr>
+        <tr><td>전력 (공정 + 클린룸)</td><td><span class="rm" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa;">에너지</span></td><td>0.3–0.8 kWh/unit</td><td><span class="te">추정</span></td><td><span class="s2">Scope 2</span></td></tr>
+        <tr><td>연료 (RTO·큐어링로)</td><td><span class="rm" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa;">에너지</span></td><td>월 소비량 집계</td><td><span class="tc">1차</span></td><td><span class="s1">Scope 1</span></td></tr>
+        <tr><td>DI Water</td><td><span class="rl" style="background:#f0f9ff;color:#0369a1;border-color:#bae6fd;">유틸리티</span></td><td>200–500 L/wafer</td><td><span class="te">추정</span></td><td><span class="s3" style="background:#f0f9ff;color:#0369a1;border-color:#bae6fd;">A3 간접</span></td></tr>
+        <tr><td>N₂ 산업가스</td><td><span class="rl" style="background:#f0f9ff;color:#0369a1;border-color:#bae6fd;">유틸리티</span></td><td>구매량 m³/월</td><td><span class="tc">1차</span></td><td><span class="s3" style="background:#f0f9ff;color:#0369a1;border-color:#bae6fd;">A3 간접</span></td></tr>
+        <tr><td>폐도금액 (지정폐기물)</td><td><span class="rh" style="background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;">폐기물</span></td><td>인계서 kg/월</td><td><span class="tc">1차</span></td><td><span class="s3">A3</span></td></tr>
+        <tr><td>EMC 스크랩</td><td><span class="rh" style="background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;">폐기물</span></td><td>발생량 추적</td><td><span class="te">추정</span></td><td><span class="s3">A3</span></td></tr>
+        <tr><td>Si 함유 폐수</td><td><span class="rm" style="background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;">폐수</span></td><td>처리업체 배출계수</td><td><span class="tt">TBD</span></td><td><span class="s3">A3</span></td></tr>
+        <tr><td>VOC 배출 (플럭스)</td><td><span class="rm" style="background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;">대기</span></td><td>RTO 전환율 기반</td><td><span class="tt">TBD</span></td><td><span class="s1">Scope 1</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- DRILL-DOWN TREE -->
+  <div class="bbox">
+    <div class="btitle">항목별 세부 원료 드릴다운</div>
+    <div class="bsub">각 항목 클릭 → 하위 세부 원료·구성 성분 펼치기</div>
+    <div style="overflow-x:auto;">
+    <table class="tree-tbl" style="min-width:500px;">
+      <thead><tr><th style="width:190px;">항목</th><th style="width:68px;">구분</th><th class="tree-col-hide" style="width:110px;">대표값</th><th style="width:56px;">신뢰도</th><th style="width:58px;">Scope</th><th class="tree-col-hide">비고</th></tr></thead>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub1')"><td><span class="tree-toggle" id="tog-sub1">+</span>Package Substrate</td><td><span class="rh">원자재</span></td><td class="tree-col-hide">BOM 중량 기반</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">BT/ABF — BOM ~35%</td></tr></tbody>
+      <tbody class="tree-children" id="sub1">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">BT (Bismaleimide Triazine) 수지 기판</div><div class="child-sub">Cu 배선 + BT 코어 + 유리섬유 — 일반 패키지 표준. Mitsubishi Gas Chemical 주공급.</div><div><span class="child-tag">일본 과점 55%</span><span class="child-tag">A1 포함</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">ABF (Ajinomoto Build-up Film)</div><div class="child-sub">CPU·GPU 고밀도 패키지 기판 핵심. Ajinomoto Fine-Techno 독점. 수급 병목 이력.</div><div><span class="child-tag">HBM·패키지기판</span><span class="child-tag">공급 리스크 高</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">구리 (Cu) 배선층 — 전기동 99.99%</div><div class="child-sub">기판 내층·외층 배선. 칠레·DRC 채굴 → 전기분해 정제. ecoinvent copper electrolytic 적용.</div><div><span class="child-tag">칠레 27%</span><span class="child-tag">DRC 9%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">유리섬유 (Glass Fiber, E-glass)</div><div class="child-sub">SiO₂·Al₂O₃·CaO 혼합. 중국·미국·유럽 생산. 기판 기계 강도·열팽창 제어.</div><div><span class="child-tag">A1 포함</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">솔더 레지스트 (SR, Green Mask)</div><div class="child-sub">기판 표면 보호 잉크. 에폭시 아크릴레이트계. 도쿄오카공업·太陽 HD 공급.</div><div><span class="child-tag">소량</span><span class="child-tag">A1</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub2')"><td><span class="tree-toggle" id="tog-sub2">+</span>EMC (봉지재)</td><td><span class="rh">원자재</span></td><td class="tree-col-hide">100–500 mg/unit</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">Sumitomo·Kyocera 과점</td></tr></tbody>
+      <tbody class="tree-children" id="sub2">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">SiO₂ Filler (용융 실리카)</div><div class="child-sub">EMC 중량의 85%+. 규석 채굴 → 고온 용융·분쇄. 중국·호주산. A1 배출의 핵심.</div><div><span class="child-tag">중량 85%+</span><span class="child-tag">A1 최고 기여</span></div><div class="pct-bar"><div class="pb" style="width:100px;"><div class="pf" style="width:85%;background:#2563eb;"></div></div><span class="pct-num">85%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">에폭시 수지 (Epoxy Resin, 비스페놀계)</div><div class="child-sub">석유화학 원료(BPA/ECH). 유럽·미국·아시아 다수 생산. ecoinvent epoxy resin 배출계수.</div><div><span class="child-tag">중량 ~8%</span><span class="child-tag">석유계</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">경화제 (Hardener, 노볼락 페놀)</div><div class="child-sub">에폭시와 가교반응 열경화. 석유화학 파생물.</div><div><span class="child-tag">중량 ~5%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">촉매·난연제·커플링제</div><div class="child-sub">Sb₂O₃(난연), γ-APS(실란 커플링). 독성 물질 관리 대상. ~2% 미만.</div><div><span class="child-tag">REACH 대상</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub3')"><td><span class="tree-toggle" id="tog-sub3">+</span>Au/Cu Bonding Wire</td><td><span class="rh">원자재</span></td><td class="tree-col-hide">μg–mg/unit</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">Au 귀금속 · 경계 확인 필요</td></tr></tbody>
+      <tbody class="tree-children" id="sub3">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">금 (Au, 99.99%) — 순금 와이어</div><div class="child-sub">남아공·호주·러시아 등 채굴 → 정련. primary mined gold, recycled gold, refining-only boundary에 따라 배출계수가 크게 달라지므로 공급사 PCF/DB 경계 확인 필수.</div><div><span class="child-tag">~$65/g</span><span class="child-tag">DB 경계 확인</span><span class="child-tag">남아공 30%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">구리 (Cu) — PCC Wire 코어</div><div class="child-sub">Au 대체재. Cu 자체 배출계수는 Au 대비 낮은 편이나, 정량 저감률은 적용 DB·wire 구조·Pd 코팅 여부에 따라 달라짐.</div><div><span class="child-tag">원가 1/5</span><span class="child-tag">저감률 별도 산정</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">팔라듐 (Pd) 코팅층 — PCC Wire</div><div class="child-sub">Cu wire 산화 방지 코팅. 러시아 40%·남아공 37% 과점. 두께 수십 nm — 미량이나 배출계수 높음.</div><div><span class="child-tag">러시아 40%</span><span class="child-tag">제재 리스크</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub4')"><td><span class="tree-toggle" id="tog-sub4">+</span>다이 접착 에폭시</td><td><span class="rh">원자재</span></td><td class="tree-col-hide">5–20 mg/unit</td><td><span class="tc">1차</span></td><td><span class="s3">A1</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">Ag filler 여부가 배출 좌우</td></tr></tbody>
+      <tbody class="tree-children" id="sub4">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">은 (Ag) Filler — 전도성 에폭시용</div><div class="child-sub">열·전기 전도. 에폭시 페이스트 중량의 70–80%. 멕시코·중국·페루산.</div><div><span class="child-tag">중량 70–80%</span><span class="child-tag">멕시코 23%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">에폭시 수지 베이스 (BPA)</div><div class="child-sub">석유화학 계열. 절연성 에폭시는 Ag filler 없음 → 배출 차이.</div><div><span class="child-tag">전도성/절연성 구분</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">DAF (Die Attach Film) — 필름 타입</div><div class="child-sub">폴리이미드·에폭시 복합 필름. 린텍·日東電工 공급. PoP 패키지 필수.</div><div><span class="child-tag">일본 70%+</span><span class="child-tag">PoP 필수</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub5')"><td><span class="tree-toggle" id="tog-sub5">+</span>도금 화학약품 (Ni/Pd/Au)</td><td><span class="rm">부자재</span></td><td class="tree-col-hide">두께×면적 역산</td><td><span class="te">추정</span></td><td><span class="s3">A1</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">ENEPIG 3층 구조</td></tr></tbody>
+      <tbody class="tree-children" id="sub5">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">무전해 니켈 (Electroless Ni)</div><div class="child-sub">황산니켈 베이스. 두께 3–5 μm. 인도네시아 Ni 42%. 폐액 = 지정폐기물.</div><div><span class="child-tag">3–5 μm</span><span class="child-tag">인도네시아 42%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">무전해 팔라듐 (Electroless Pd)</div><div class="child-sub">두께 0.05–0.1 μm 극미량. 러시아·남아공 원료. 단위면적당 배출계수 높음.</div><div><span class="child-tag">0.05–0.1 μm</span><span class="child-tag">러시아 Pd 40%</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">무전해 금 (Immersion Au)</div><div class="child-sub">두께 0.03–0.05 μm. 최외층 산화 방지. Au 회수 가능 → 크레딧 검토.</div><div><span class="child-tag">0.03–0.05 μm</span><span class="child-tag">회수 크레딧 가능</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub7')"><td><span class="tree-toggle" id="tog-sub7">+</span>전력 (공정 + 클린룸)</td><td><span class="rm" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa;">에너지</span></td><td class="tree-col-hide">0.3–0.8 kWh/unit</td><td><span class="te">추정</span></td><td><span class="s2">Scope 2</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">PCF 40–60% 기여</td></tr></tbody>
+      <tbody class="tree-children" id="sub7">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">공정 장비 직접 전력 (~50–60%)</div><div class="child-sub">다이서·본더·몰딩프레스·도금조·테스터 등. 장비 사양서 기반 추정.</div><div><span class="child-tag">장비별 측정 권장</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">클린룸 HVAC·공조 간접 전력 (~40–50%)</div><div class="child-sub">Class 100–1000 클린룸 양압 유지, 온습도 제어. 계절·지역 변동.</div><div><span class="child-tag">분리 측정 권장</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">Burn-in 챔버 에이징 전력</div><div class="child-sub">125°C, 48–168h. 챔버 kW × 가동시간 × 부하율 ÷ 양품 수량. 제품 mix와 적재율에 민감.</div><div><span class="child-tag">최대 단일 소비</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">한국 전력 배출계수</div><div class="child-sub">0.4173 kgCO₂eq/kWh(2023 소비단) 기본 참고. 검증기관·제도 목적에 따라 0.4594 등 별도 계수 적용 가능. RE100/PPA는 market-based 기준 확인 필요.</div><div><span class="child-tag">0.4173 kgCO₂/kWh</span><span class="child-tag">Market/location 병행</span></div></div></div></td></tr>
+      </tbody>
+      <tbody><tr class="tree-row-parent" onclick="treeToggle('sub11')"><td><span class="tree-toggle" id="tog-sub11">+</span>폐도금액 (지정폐기물)</td><td><span class="rh" style="background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;">폐기물</span></td><td class="tree-col-hide">인계서 kg/월</td><td><span class="tc">1차</span></td><td><span class="s3">A3</span></td><td class="tree-col-hide" style="font-size:10px;color:var(--muted);">PCE 인계서 의무</td></tr></tbody>
+      <tbody class="tree-children" id="sub11">
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">Ni 함유 폐도금액</div><div class="child-sub">황산니켈 고농도. 전문업체 습식야금 회수 or 소각. 배출계수 직접 요청 필수.</div><div><span class="child-tag">Ni 중금속</span><span class="child-tag">지정폐기물</span></div></div></div></td></tr>
+        <tr class="tree-child"><td colspan="6"><div class="child-name"><span class="child-bullet">└</span><div class="child-detail"><div class="child-item">Pd·Au 함유 폐액 — 귀금속 회수</div><div class="child-sub">귀금속 회수 사업자 매각 가능. 시스템 확장법 시 채굴 회피 크레딧 계산.</div><div><span class="child-tag">회수 크레딧</span><span class="child-tag">시스템 확장법</span></div></div></div></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RISK ===== -->
+<div class="panel" id="tab-risk">
+  <div class="ip"><div class="ip-title">공급망 리스크 기준</div><div class="ip-body">단일 국가 의존도 &gt;60% 또는 수출 규제 경험이 있는 소재가 고위험. 공급사 변경 시 PCF 배출계수도 재검토 필요.</div></div>
+  <div style="overflow-x:auto;">
+  <table class="rtbl" style="min-width:600px;">
+    <thead><tr><th>소재</th><th>패키징 용도</th><th>주요 공급국</th><th>리스크</th><th>PCF 영향</th></tr></thead>
+    <tbody>
+      <tr><td>Au Wire</td><td>와이어 본딩</td><td><div class="sbar"><div class="ss" style="width:30%;background:#c0a020;"></div><div class="ss" style="width:25%;background:#9a8010;"></div><div class="ss" style="width:18%;background:#786000;"></div><div class="ss" style="width:27%;background:#e2e8f0;"></div></div><div style="font-size:9px;color:var(--muted);">남아공·호주·러시아</div></td><td><span class="rh">고위험</span></td><td>높음 — 귀금속 upstream hotspot. Cu/PCC 전환 효과는 DB 경계별 민감도 분석</td></tr>
+      <tr><td>Pd (팔라듐)</td><td>PCC Wire 코팅</td><td><div class="sbar"><div class="ss" style="width:40%;background:#c05020;"></div><div class="ss" style="width:37%;background:#8a3010;"></div><div class="ss" style="width:23%;background:#e2e8f0;"></div></div><div style="font-size:9px;color:var(--muted);">러시아 40% — 제재 리스크</div></td><td><span class="rh">고위험</span></td><td>중간 — 함량 소량이나 채굴 집약적</td></tr>
+      <tr><td>EMC 봉지재</td><td>트랜스퍼 몰딩</td><td><div class="sbar"><div class="ss" style="width:55%;background:#2060c0;"></div><div class="ss" style="width:20%;background:#1040a0;"></div><div class="ss" style="width:25%;background:#e2e8f0;"></div></div><div style="font-size:9px;color:var(--muted);">일본 Sumitomo·Kyocera</div></td><td><span class="rm">중간</span></td><td>SiO₂ filler A1 포함. EPD 요청 가능</td></tr>
+      <tr><td>Package Substrate</td><td>기판 (BT/ABF)</td><td><div class="sbar"><div class="ss" style="width:45%;background:#2060c0;"></div><div class="ss" style="width:30%;background:#104080;"></div><div class="ss" style="width:25%;background:#e2e8f0;"></div></div><div style="font-size:9px;color:var(--muted);">일본·한국 과점</div></td><td><span class="rm">중간</span></td><td>높음 — BOM 35%, A1 배출 최대</td></tr>
+      <tr><td>솔더 (SAC305)</td><td>솔더볼·범프</td><td><div class="sbar"><div class="ss" style="width:25%;background:#208060;"></div><div class="ss" style="width:75%;background:#e2e8f0;"></div></div><div style="font-size:9px;color:var(--muted);">Sn·Ag·Cu — 다수 분산</div></td><td><span class="rl">안정</span></td><td>낮음 — 다수 공급처</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ===== BOM ===== -->
+<div class="panel" id="tab-bom">
+  <div class="slbl">패키징 원가 구성 — 와이어본딩 패키지 기준 (추정)</div>
+  <div class="g4" style="margin-bottom:18px;">
+    <div class="bom-card"><div class="bom-cat" style="color:#2563eb;">원자재</div><div class="bi"><span class="bi-name">기판 (Substrate)</span><span class="bi-pct">~35%</span></div><div class="bbar"><div class="bfill" style="width:35%;background:#2563eb;"></div></div><div class="bi"><span class="bi-name">EMC (봉지재)</span><span class="bi-pct">~12%</span></div><div class="bbar"><div class="bfill" style="width:12%;background:#2563eb;"></div></div><div class="bi"><span class="bi-name">Bonding Wire</span><span class="bi-pct">~8%</span></div><div class="bbar"><div class="bfill" style="width:8%;background:#2563eb;"></div></div><div class="bi"><span class="bi-name">Solder / Bump</span><span class="bi-pct">~5%</span></div><div class="bbar" style="margin-bottom:0;"><div class="bfill" style="width:5%;background:#2563eb;"></div></div></div>
+    <div class="bom-card"><div class="bom-cat" style="color:#7c3aed;">부자재·소모품</div><div class="bi"><span class="bi-name">도금·화학약품</span><span class="bi-pct">~6%</span></div><div class="bbar"><div class="bfill" style="width:6%;background:#7c3aed;"></div></div><div class="bi"><span class="bi-name">산업가스 (N₂)</span><span class="bi-pct">~3%</span></div><div class="bbar"><div class="bfill" style="width:3%;background:#7c3aed;"></div></div><div class="bi"><span class="bi-name">테이프·필름·Flux</span><span class="bi-pct">~4%</span></div><div class="bbar" style="margin-bottom:0;"><div class="bfill" style="width:4%;background:#7c3aed;"></div></div></div>
+    <div class="bom-card"><div class="bom-cat" style="color:#d97706;">에너지·유틸리티</div><div class="bi"><span class="bi-name">전력</span><span class="bi-pct">~8%</span></div><div class="bbar"><div class="bfill" style="width:8%;background:#d97706;"></div></div><div class="bi"><span class="bi-name">가스·용수</span><span class="bi-pct">~3%</span></div><div class="bbar" style="margin-bottom:0;"><div class="bfill" style="width:3%;background:#d97706;"></div></div></div>
+    <div class="bom-card"><div class="bom-cat" style="color:#059669;">인건비·감가상각</div><div class="bi"><span class="bi-name">장비 감가상각</span><span class="bi-pct">~8%</span></div><div class="bbar"><div class="bfill" style="width:8%;background:#059669;"></div></div><div class="bi"><span class="bi-name">인건비</span><span class="bi-pct">~5%</span></div><div class="bbar"><div class="bfill" style="width:5%;background:#059669;"></div></div><div class="bi"><span class="bi-name">폐기물처리·기타</span><span class="bi-pct">~3%</span></div><div class="bbar" style="margin-bottom:0;"><div class="bfill" style="width:3%;background:#059669;"></div></div></div>
+  </div>
+
+  <!-- 납품처 테이블 -->
+  <div class="slbl">소재별 잠재 공급사/벤더 후보군 (한국 OSAT 기준)</div>
+  <div class="ip" style="margin-bottom:10px;"><div class="ip-title">표 사용 주의</div><div class="ip-body">아래 공급사는 실제 납품처 확정값이 아니라 제품군별 BOM, 고객사 AVL, 구매 데이터 확인 전의 후보군입니다. 고객 제안서에는 “잠재 공급사”로 표기하는 것이 안전합니다.</div></div>
+  <div style="overflow-x:auto;">
+  <table class="del-tbl" style="min-width:560px;">
+    <thead><tr><th>소재·항목</th><th>BOM 비중</th><th>잠재 공급사 후보군</th><th>한국 대안</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Package Substrate (BT)</td><td>~35%</td>
+        <td><span class="customer-tag">Shinko Electric</span><span class="customer-tag">Ibiden</span><span class="customer-tag">Unimicron</span><span class="customer-tag">Kyocera</span></td>
+        <td><span class="customer-tag">삼성전기</span><span class="customer-tag">LG이노텍</span></td>
+        <td style="font-size:10px;color:var(--muted);">일본 3사 점유 ~60%</td>
+      </tr>
+      <tr>
+        <td>Package Substrate (ABF)</td><td>고부가</td>
+        <td><span class="customer-tag">Ibiden</span><span class="customer-tag">Shinko</span><span class="customer-tag">AT&S</span></td>
+        <td><span class="customer-tag">삼성전기 (개발중)</span></td>
+        <td style="font-size:10px;color:var(--muted);">NVIDIA·Intel 직발주</td>
+      </tr>
+      <tr>
+        <td>EMC 봉지재</td><td>~12%</td>
+        <td><span class="customer-tag">Sumitomo Bakelite</span><span class="customer-tag">Kyocera Chemical</span><span class="customer-tag">Samsung SDI</span></td>
+        <td><span class="customer-tag">KCC</span><span class="customer-tag">코오롱인더스트리</span></td>
+        <td style="font-size:10px;color:var(--muted);">Sumitomo 40%+ 점유</td>
+      </tr>
+      <tr>
+        <td>Bonding Wire (Au)</td><td>~8%</td>
+        <td><span class="customer-tag">Heraeus</span><span class="customer-tag">Tanaka Kikinzoku</span><span class="customer-tag">Materion</span></td>
+        <td><span class="customer-tag">희성금속</span><span class="customer-tag">엠케이전자</span></td>
+        <td style="font-size:10px;color:var(--muted);">Au 가격 연동 변동성 大</td>
+      </tr>
+      <tr>
+        <td>Bonding Wire (Cu PCC)</td><td>Au 대체</td>
+        <td><span class="customer-tag">Heraeus</span><span class="customer-tag">Nippon Micrometal</span><span class="customer-tag">LEICO</span></td>
+        <td><span class="customer-tag">엠케이전자</span></td>
+        <td style="font-size:10px;color:var(--muted);">Au 대비 원가 1/5</td>
+      </tr>
+      <tr>
+        <td>Solder / Bump (SAC305)</td><td>~5%</td>
+        <td><span class="customer-tag">Senju Metal</span><span class="customer-tag">Indium Corp</span><span class="customer-tag">Alpha Assembly</span></td>
+        <td><span class="customer-tag">덕산하이메탈</span><span class="customer-tag">SK머티리얼즈</span></td>
+        <td style="font-size:10px;color:var(--muted);">Sn 기반 — 공급 안정</td>
+      </tr>
+      <tr>
+        <td>도금 화학약품 (ENEPIG)</td><td>~6%</td>
+        <td><span class="customer-tag">Atotech</span><span class="customer-tag">MacDermid</span><span class="customer-tag">JCU Corporation</span></td>
+        <td><span class="customer-tag">이엔에프테크놀로지</span><span class="customer-tag">원익머트리얼즈</span></td>
+        <td style="font-size:10px;color:var(--muted);">Atotech(MKS) 글로벌 1위</td>
+      </tr>
+      <tr>
+        <td>BG Tape · DAF 필름</td><td>~2%</td>
+        <td><span class="customer-tag">Lintec</span><span class="customer-tag">Nitto Denko</span><span class="customer-tag">Furukawa Electric</span></td>
+        <td><span class="customer-tag">동진쎄미켐</span><span class="customer-tag">이녹스첨단소재</span></td>
+        <td style="font-size:10px;color:var(--muted);">일본 70%+ 점유</td>
+      </tr>
+      <tr>
+        <td>N₂ 산업가스</td><td>~3%</td>
+        <td><span class="customer-tag">Air Products</span><span class="customer-tag">Linde</span><span class="customer-tag">Air Liquide</span></td>
+        <td><span class="customer-tag">SK머티리얼즈에어플러스</span><span class="customer-tag">에어코리아</span></td>
+        <td style="font-size:10px;color:var(--muted);">현장 PSA or 액체 구매</td>
+      </tr>
+      <tr>
+        <td>전력</td><td>~8%</td>
+        <td><span class="customer-tag">한국전력 (KEPCO)</span></td>
+        <td><span class="customer-tag">RE100 PPA</span><span class="customer-tag">자가발전</span></td>
+        <td style="font-size:10px;color:var(--muted);">배출계수 0.459 kgCO₂/kWh</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="slbl" style="margin-top:18px;">데이터 수집 우선순위</div>
+  <div class="g2">
+    <div class="card" style="border-left:3px solid #dc2626;"><div class="ctitle" style="color:#dc2626;">🔴 P1 — 즉시 착수</div><div class="csub"><strong>기판·EMC</strong> — BOM 47%, A1 배출 최대. 공급사(삼성전기·Sumitomo) EPD 요청.<br><strong>공장 전력</strong> — PCF 40–60%. 월간 kWh + 재생에너지 비율 즉시 확인.</div></div>
+    <div class="card" style="border-left:3px solid #d97706;"><div class="ctitle" style="color:#d97706;">🟡 P2 — 단기 확보</div><div class="csub"><strong>Au/Cu Wire</strong> — 구매량·재질 확인. Heraeus·희성금속 데이터시트.<br><strong>폐도금액</strong> — PCE 인계서 → Atotech 처리업체 배출계수.<br><strong>Burn-in 전력</strong> — 챔버 kW × 가동시간.</div></div>
+    <div class="card" style="border-left:3px solid #059669;"><div class="ctitle" style="color:#059669;">🟢 P3 — 2차 데이터 대체</div><div class="csub">도금 화학약품, DI Water, N₂, 소모품 — ecoinvent·JEITA 프록시로 충분.</div></div>
+    <div class="card" style="border-left:3px solid #8890a8;"><div class="ctitle">⚪ P4 — 방법론 결정 후</div><div class="csub">고객 웨이퍼 전공정 포함, Yield Loss 배분, 귀금속 재활용 크레딧 — 고객사 협의 필요.</div></div>
+  </div>
+
+  <div class="slbl" style="margin-top:18px;">참고 DB · 배출계수 출처</div>
+  <div class="g3">
+    <div class="card"><div class="ctitle">ecoinvent 3.10</div><div class="csub">원소재 채굴·정제 배출계수 표준 DB. Au·Cu·Ni·Pd·Si 포함.</div></div>
+    <div class="card"><div class="ctitle">JEITA TR-0008 (2022)</div><div class="csub">일본 전자정보기술산업협회 반도체 LCA 가이드. 패키징 공정 데이터.</div></div>
+    <div class="card"><div class="ctitle">IEC TR 63149</div><div class="csub">반도체 PCF 기술보고서. 경계·기능단위·배분 방법론 표준.</div></div>
+    <div class="card"><div class="ctitle">한국 전력 배출계수</div><div class="csub">2023년 소비단 0.4173 kgCO₂eq/kWh. 단, 제도·검증 기준별 적용 계수 확인 필요.</div></div>
+    <div class="card"><div class="ctitle">GHG Protocol Scope 3</div><div class="csub">Cat.1 구매상품(기판·EMC·Wire), Cat.12 폐기물 처리.</div></div>
+    <div class="card"><div class="ctitle">환경부 지정폐기물</div><div class="csub">폐도금액 PCE 인계서 기준. 처리업체 배출계수 직접 요청.</div></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<div style="height:40px;"></div>
+<div style="padding:0 28px 28px 192px;font-size:10px;color:#8890a8;line-height:1.7;">※ 본 자료의 수치는 사전 컨설팅용 러프 추정치입니다. 검증용 산정에서는 제품별 BOM, 생산량, 계량 데이터, 공급사 PCF/EPD, 적용 PCR 및 고객사 요구사항을 기준으로 재계산해야 합니다.</div>
+<!-- Enhanced full version: original content preserved; executive overview and print support added. -->
+
+<script>
+var TAB_ORDER=['exec','flow','process','utility','boundary','risk','bom'];
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.stab,.ttab').forEach(t=>t.classList.remove('on'));
+  var p=document.getElementById('tab-'+id);
+  if(p) p.classList.add('on');
+  document.querySelectorAll('.stab').forEach(t=>{if(t.textContent.trim().startsWith(getIcon(id))||t.getAttribute('onclick')==="showTab('"+id+"')") t.classList.add('on');});
+  document.querySelectorAll('.ttab').forEach(t=>{if(t.getAttribute('onclick')==="showTab('"+id+"')") t.classList.add('on');});
+}
+function getIcon(id){return '';}
+// Fix: just match by onclick attr for sidenav
+document.querySelectorAll('.stab').forEach(t=>{
+  t.addEventListener('click',function(){
+    var m=this.getAttribute('onclick').match(/showTab\('(\w+)'\)/);
+    if(m) showTab(m[1]);
+  });
+});
+// re-sync on init
+(function(){showTab('exec');})();
+
+function selProc(id, el){
+  document.querySelectorAll('.pnav').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.pdet').forEach(d=>d.classList.remove('on'));
+  if(el) el.classList.add('on');
+  var det=document.getElementById('pdet-'+id);
+  if(det) det.classList.add('on');
+}
+function treeToggle(id){
+  var ch=document.getElementById(id);
+  var tg=document.getElementById('tog-'+id);
+  if(!ch||!tg) return;
+  var open=ch.classList.contains('open');
+  ch.classList.toggle('open',!open);
+  tg.classList.toggle('open',!open);
+  tg.textContent=open?'+':'−';
+}
+function tog(hdr){
+  var b=hdr.nextElementSibling;
+  var t=hdr.querySelector('.stog');
+  if(b.classList.contains('open')){b.classList.remove('open');if(t)t.textContent='▾';}
+  else{b.classList.add('open');if(t)t.textContent='▴';}
+}
+</script>
+</body>
+</html>
