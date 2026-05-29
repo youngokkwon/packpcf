@@ -246,6 +246,127 @@ body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14
 @media(max-width:860px){.hero-grid,.roadmap-mini{grid-template-columns:1fr 1fr}.exec-grid{grid-template-columns:1fr}.hero-title{font-size:23px}}
 @media print{.sidenav,.topnav,.hdr{display:none!important}.content{padding:0}.panel{display:block!important;page-break-after:always}.panel:last-child{page-break-after:auto}.layout{display:block}.card,.bbox,.ucrd,.stage-card,.kpi,.bom-card,.ip,.hero,.exec-card{break-inside:avoid}}
 
+
+/* ===== PROCESS VISUALS: OSAT 6-step before/after diagrams ===== */
+.proc-visual-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0 14px;
+}
+.pv-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 12px;
+  border-bottom:1px solid var(--line);
+  background:#fbfcff;
+}
+.pv-title{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text);
+}
+.pv-sub{
+  font-size:9px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.pv-toggle{
+  display:flex;
+  border:1px solid var(--line);
+  border-radius:7px;
+  overflow:hidden;
+  background:#fff;
+  flex-shrink:0;
+}
+.pv-btn{
+  font-family:var(--mono);
+  font-size:9.5px;
+  padding:5px 11px;
+  border:none;
+  background:#fff;
+  color:var(--muted);
+  cursor:pointer;
+}
+.pv-btn + .pv-btn{border-left:1px solid var(--line);}
+.pv-btn.on{
+  background:var(--blue3);
+  color:var(--blue);
+  font-weight:700;
+}
+.pv-frame{
+  display:none;
+  padding:10px 12px 12px;
+}
+.pv-frame.on{display:block;}
+.pv-canvas{
+  width:100%;
+  min-height:210px;
+  border:1px solid #e5e9f4;
+  border-radius:9px;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(37,99,235,.055),transparent 50%),
+    #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.pv-canvas svg{
+  width:100%;
+  max-width:560px;
+  height:auto;
+  display:block;
+}
+.pv-note{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  padding:9px 12px 12px;
+  border-top:1px solid var(--line);
+  background:#fbfcff;
+}
+.pv-k{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:7px 8px;
+}
+.pv-k-l{
+  font-size:8.5px;
+  color:var(--muted);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:3px;
+}
+.pv-k-v{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text);
+  line-height:1.35;
+}
+.pv-chip{
+  display:inline-block;
+  font-size:8.5px;
+  padding:2px 6px;
+  border-radius:5px;
+  border:1px solid #bfdbfe;
+  color:#1d4ed8;
+  background:#eff6ff;
+  margin-left:4px;
+}
+@media(max-width:860px){
+  .pv-head{align-items:flex-start;flex-direction:column;}
+  .pv-toggle{width:100%;}
+  .pv-btn{flex:1;}
+  .pv-note{grid-template-columns:1fr;}
+  .pv-canvas{min-height:180px;}
+}
+
 /* ===== RESPONSIVE ===== */
 @media(max-width:860px){
   .sidenav{display:none;}
@@ -701,6 +822,48 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet on" id="pdet-p1">
       <div class="pdet-header"><div class="pdet-num" style="background:#2563eb;">P1</div><div><div class="pdet-ko">웨이퍼 준비 (Backgrind + Dicing)</div><div class="pdet-en">Wafer Backgrind · DAF Mount · Singulation</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p1">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P1 웨이퍼 준비 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">Backgrind · DAF Mount · Dicing 준비 상태를 공정 전/후로 비교</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p1','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p1','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#2563eb" opacity=".65">공정 전 — 웨이퍼 입고 · BG Tape 부착 전</text>
+<ellipse cx="280" cy="115" rx="165" ry="72" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<ellipse cx="280" cy="115" rx="128" ry="55" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+<g opacity=".8">
+  <line x1="165" y1="90" x2="395" y2="90" stroke="#bfdbfe"/>
+  <line x1="150" y1="115" x2="410" y2="115" stroke="#bfdbfe"/>
+  <line x1="165" y1="140" x2="395" y2="140" stroke="#bfdbfe"/>
+  <line x1="230" y1="55" x2="230" y2="175" stroke="#bfdbfe"/>
+  <line x1="280" y1="45" x2="280" y2="185" stroke="#bfdbfe"/>
+  <line x1="330" y1="55" x2="330" y2="175" stroke="#bfdbfe"/>
+</g>
+<rect x="222" y="45" width="116" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="280" y="61" text-anchor="middle" font-size="11" fill="#475569">Incoming Wafer</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">두꺼운 웨이퍼 · 백그라인드 전</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#2563eb" opacity=".65">공정 후 — Backgrind · DAF Mount · Dicing Ready</text>
+<rect x="95" y="54" width="370" height="116" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<rect x="110" y="67" width="340" height="10" rx="5" fill="#bfdbfe"/>
+<text x="280" y="75" text-anchor="middle" font-size="8" fill="#1d4ed8">BG Tape / DAF Film</text>
+<g>
+  <rect x="145" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="190" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="235" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="280" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="325" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="370" y="92" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="145" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="190" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="235" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="280" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="325" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="370" y="116" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="145" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="190" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="235" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="280" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="325" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/><rect x="370" y="140" width="34" height="16" rx="3" fill="#fff" stroke="#93c5fd"/>
+</g>
+<path d="M130 180 C190 200 370 200 430 180" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">박형화 + 개별 다이 분리 준비</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">BG Tape · DAF · DI Water</div></div><div class="pv-k"><div class="pv-k-l">핵심 배출</div><div class="pv-k-v">Si 더스트 폐수</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">용수·테이프 실측</div></div></div>
+      </div>
+
       <div class="ssummary">웨이퍼 후면을 연마(Backgrind)하여 두께를 100–200μm로 줄이고, DAF(Die Attach Film) 테이프를 부착한다. 마치 얇은 유리를 더 얇게 갈아내는 작업으로, 완성 패키지의 박형화를 위해 반드시 필요한 첫 단계다.</div>
       <div class="stage-key">📌 PCF 핵심: 백그라인드 냉각수(DI Water) 사용량, BG 테이프·DAF 필름 소비량, Si 더스트 함유 폐수 처리 배출량이 주요 인벤토리 항목.</div>
       <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Backgrind Tape (UV 탈착형)</div><div class="lci-val">~0.5–1.0 장/lot (wafer 단위) · Mitsui / Furukawa</div></div><span class="tc">확정</span></div>
@@ -725,6 +888,42 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet" id="pdet-p2">
       <div class="pdet-header"><div class="pdet-num" style="background:#7c3aed;">P2</div><div><div class="pdet-ko">다이 접착 (Die Attach)</div><div class="pdet-en">Epoxy / DAF Die Bonding + Cure 150–175°C</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p2">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P2 다이 접착 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">Die를 substrate 위에 접착하고 큐어링하는 흐름</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p2','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p2','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#7c3aed" opacity=".65">공정 전 — Substrate 위 Die Attach 대기</text>
+<rect x="95" y="133" width="370" height="42" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="280" y="158" text-anchor="middle" font-size="11" fill="#6d28d9">Package Substrate / Leadframe</text>
+<rect x="230" y="62" width="100" height="50" rx="5" fill="#fff" stroke="#a78bfa" stroke-width="2"/>
+<text x="280" y="92" text-anchor="middle" font-size="12" fill="#6d28d9">Die</text>
+<path d="M280 115 L280 132" stroke="#7c3aed" stroke-width="2" marker-end="url(#p2a)"/>
+<defs><marker id="p2a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L0,8 L8,4 z" fill="#7c3aed"/></marker></defs>
+<rect x="245" y="120" width="70" height="8" rx="4" fill="#ddd6fe"/>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">에폭시/DAF 접착 전</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#7c3aed" opacity=".65">공정 후 — Die Attach + Cure 완료</text>
+<rect x="95" y="130" width="370" height="42" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="225" y="120" width="110" height="10" rx="5" fill="#c4b5fd"/>
+<rect x="220" y="68" width="120" height="52" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="280" y="98" text-anchor="middle" font-size="12" fill="#5b21b6">Bonded Die</text>
+<path d="M120 55 C175 36 385 36 440 55" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="280" y="50" text-anchor="middle" font-size="10" fill="#7c3aed">Cure 150–175°C</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">접착층 경화 · 위치 고정</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">Epoxy / DAF</div></div><div class="pv-k"><div class="pv-k-l">조건</div><div class="pv-k-v">150–175°C Cure</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">Ag filler 함량</div></div></div>
+      </div>
+
       <div class="ssummary">절단된 다이를 기판 또는 리드프레임에 Ag filler 함유 에폭시로 부착 후 큐어링 오븐에서 열경화. Ag filler 함량 80–90%로 귀금속 가격 변동이 원가에 직접 영향.</div>
       <div class="stage-key">📌 Ag filler 에폭시가 BOM 비중 높음 — Ag 함량(%)과 사용량 실측 필수. 큐어링 오븐 전력은 다수 제품 공유 → 배분 방법 명확화 필요.</div>
       <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">에폭시 다이 어태치 페이스트 (Ag filler 80–90%)</div><div class="lci-val">수 mg/die · Henkel / Namics</div></div><span class="tc">확정</span></div>
@@ -749,6 +948,43 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet" id="pdet-p3">
       <div class="pdet-header"><div class="pdet-num" style="background:#d97706;">P3</div><div><div class="pdet-ko">와이어 본딩 (Wire Bonding)</div><div class="pdet-en">Au/Cu Thermosonic · 150–220°C · 60–120 kHz</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p3">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P3 와이어 본딩 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">Die pad와 substrate lead를 Au/Cu wire로 연결</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p3','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p3','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#d97706" opacity=".7">공정 전 — 본딩 패드와 리드 미연결</text>
+<rect x="95" y="138" width="370" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="220" y="78" width="120" height="50" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="280" y="107" text-anchor="middle" font-size="12" fill="#92400e">Die</text>
+<g fill="#d97706" opacity=".5">
+  <circle cx="235" cy="132" r="3"/><circle cx="257" cy="132" r="3"/><circle cx="303" cy="132" r="3"/><circle cx="325" cy="132" r="3"/>
+  <circle cx="140" cy="138" r="3"/><circle cx="185" cy="138" r="3"/><circle cx="375" cy="138" r="3"/><circle cx="420" cy="138" r="3"/>
+</g>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">Au/Cu wire 연결 전</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#d97706" opacity=".7">공정 후 — Wire Bonding 완료</text>
+<rect x="95" y="138" width="370" height="38" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="220" y="78" width="120" height="50" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="280" y="107" text-anchor="middle" font-size="12" fill="#92400e">Die</text>
+<path d="M235 128 Q210 92 140 138" fill="none" stroke="#d97706" stroke-width="3" opacity=".75"/>
+<path d="M257 128 Q235 102 185 138" fill="none" stroke="#d97706" stroke-width="3" opacity=".65"/>
+<path d="M303 128 Q325 102 375 138" fill="none" stroke="#d97706" stroke-width="3" opacity=".65"/>
+<path d="M325 128 Q350 92 420 138" fill="none" stroke="#d97706" stroke-width="3" opacity=".75"/>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">전기적 연결 형성 · Pull strength 관리</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">Au / Cu Wire</div></div><div class="pv-k"><div class="pv-k-l">조건</div><div class="pv-k-v">Thermosonic bonding</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">귀금속 upstream</div></div></div>
+      </div>
+
       <div class="ssummary">다이의 본딩 패드와 기판 리드를 Au·Cu 와이어로 초음파+열을 이용해 연결. Au wire는 안정성 높지만 고가($2,000+/oz), Cu wire는 저렴하지만 N₂/Forming Gas 분위기 필요.</div>
       <div class="stage-key">📌 Au wire 사용량은 upstream 귀금속 채굴·정제 단계 배출량으로 연결. Cu/PCC wire 전환은 원가와 carbon hotspot 저감 효과가 크지만, 정량 저감률은 적용 DB와 금 원료 경계에 따라 달라짐.</div>
       <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Au Wire (99.99%, Ø15–75 μm)</div><div class="lci-val">μg–mg/unit 수준 · 직경×길이×본딩 수×밀도로 산정</div></div><span class="tc">확정</span></div>
@@ -772,6 +1008,41 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet" id="pdet-p4">
       <div class="pdet-header"><div class="pdet-num" style="background:#059669;">P4</div><div><div class="pdet-ko">몰딩 (EMC Transfer Molding)</div><div class="pdet-en">Epoxy Molding Compound · 175°C · SiO₂ filler 85%</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p4">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P4 몰딩 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">Die와 wire를 EMC로 봉지하여 package body 형성</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p4','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p4','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#059669" opacity=".7">공정 전 — 몰딩 금형 세팅</text>
+<rect x="90" y="52" width="380" height="118" rx="12" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="105" y="138" width="350" height="28" rx="4" fill="#ecfdf5" stroke="#059669"/>
+<rect x="225" y="90" width="110" height="44" rx="5" fill="#fff" stroke="#059669"/>
+<path d="M245 134 Q210 110 150 138" fill="none" stroke="#059669" stroke-width="1.6" opacity=".5"/>
+<path d="M315 134 Q350 110 410 138" fill="none" stroke="#059669" stroke-width="1.6" opacity=".5"/>
+<text x="280" y="115" text-anchor="middle" font-size="11" fill="#047857">Die + Wire</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">EMC 주입 전 · cavity 확보</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#059669" opacity=".7">공정 후 — EMC Encapsulation 완료</text>
+<rect x="105" y="58" width="350" height="105" rx="18" fill="#dcfce7" stroke="#059669" stroke-width="2.5"/>
+<rect x="105" y="158" width="350" height="18" rx="4" fill="#bbf7d0" stroke="#059669"/>
+<text x="280" y="100" text-anchor="middle" font-size="14" fill="#047857">EMC Mold Body</text>
+<text x="280" y="119" text-anchor="middle" font-size="10" fill="#059669">SiO₂ filler + Epoxy resin</text>
+<path d="M130 50 C190 30 370 30 430 50" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="280" y="45" text-anchor="middle" font-size="10" fill="#059669">Transfer molding 175°C</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">외부 충격·습기 보호 구조 형성</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">EMC · Release film</div></div><div class="pv-k"><div class="pv-k-l">조건</div><div class="pv-k-v">Transfer molding</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">EMC 중량·스크랩</div></div></div>
+      </div>
+
       <div class="ssummary">다이·와이어·기판 전체를 EMC로 봉지. SiO₂ filler 85%+ 함유로 열팽창계수를 실리콘과 맞추고, 외부 충격·습기로부터 다이를 보호. Post-cure까지 포함하면 에너지 소비가 두 번째로 큰 공정.</div>
       <div class="stage-key">📌 EMC는 무게 기준 최대 원재료. SiO₂ 채굴·분쇄 단계 A1 배출량이 핵심. filler 입자 크기 불균일 시 void 발생 → 신뢰성 탈락.</div>
       <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">EMC (Epoxy Molding Compound)</div><div class="lci-val">100–500 mg/unit · Sumitomo / Kyocera</div></div><span class="tc">확정</span></div>
@@ -794,6 +1065,43 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet" id="pdet-p5">
       <div class="pdet-header"><div class="pdet-num" style="background:#1d4ed8;">P5</div><div><div class="pdet-ko">도금·마킹 (ENEPIG + Laser Mark)</div><div class="pdet-en">Ni/Pd/Au Electroless Plating + Laser Marking</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p5">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P5 도금·마킹 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">ENEPIG 표면처리와 laser marking을 통한 식별성 확보</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p5','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p5','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#1d4ed8" opacity=".7">공정 전 — Lead/Pad 표면처리 전</text>
+<rect x="100" y="70" width="360" height="92" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="130" y="145" width="300" height="12" rx="2" fill="#fff" stroke="#93c5fd"/>
+<g fill="#bfdbfe">
+  <rect x="145" y="162" width="18" height="16" rx="2"/><rect x="185" y="162" width="18" height="16" rx="2"/><rect x="225" y="162" width="18" height="16" rx="2"/>
+  <rect x="265" y="162" width="18" height="16" rx="2"/><rect x="305" y="162" width="18" height="16" rx="2"/><rect x="345" y="162" width="18" height="16" rx="2"/><rect x="385" y="162" width="18" height="16" rx="2"/>
+</g>
+<text x="280" y="116" text-anchor="middle" font-size="12" fill="#1e40af">Molded Package</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">Ni/Pd/Au 도금 및 레이저 마킹 전</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#1d4ed8" opacity=".7">공정 후 — ENEPIG + Laser Mark</text>
+<rect x="100" y="70" width="360" height="92" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="280" y="102" text-anchor="middle" font-size="11" fill="#1e40af">LOT 25A · MARKED</text>
+<rect x="130" y="145" width="300" height="12" rx="2" fill="#dbeafe" stroke="#1d4ed8"/>
+<g>
+  <rect x="145" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="185" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="225" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="265" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="305" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="345" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/><rect x="385" y="162" width="18" height="16" rx="2" fill="#fef3c7" stroke="#d97706"/>
+</g>
+<text x="280" y="129" text-anchor="middle" font-size="9" fill="#64748b">Ni / Pd / Au surface finish</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">접합성·내산화성 확보 · 폐도금액 발생</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">Ni/Pd/Au bath</div></div><div class="pv-k"><div class="pv-k-l">핵심 배출</div><div class="pv-k-v">폐도금액</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">처리업체 데이터</div></div></div>
+      </div>
+
       <div class="ssummary">기판 리드 또는 리드프레임에 Ni/Pd/Au 무전해도금 처리(ENEPIG). 솔더 접합성·내산화성 확보 후 레이저로 로트·마킹. 폐도금액은 Ni·Pd·Au 함유 지정폐기물.</div>
       <div class="stage-key">📌 폐도금액 처리 배출량이 주요 PCF 항목. Pd·Au 도금 두께(nm)와 면적으로 사용량 역산 가능. 처리업체 배출계수 확인 필요.</div>
       <div class="lci"><div class="dot di"></div><div class="lci-body"><div class="lci-dir">INPUT · 주보공</div><div class="lci-name">Ni 도금액 (황산니켈 베이스, 3–5μm)</div><div class="lci-val">도금 두께 × 면적 역산 · Atotech</div></div><span class="te">추정</span></div>
@@ -811,6 +1119,42 @@ body{font-size:15px!important;line-height:1.55!important;}
 
     <div class="pdet" id="pdet-p6">
       <div class="pdet-header"><div class="pdet-num" style="background:#ea580c;">P6</div><div><div class="pdet-ko">테스트 / Burn-in</div><div class="pdet-en">EDS · Final Test · Burn-in 125°C · 48–168h</div></div></div>
+      
+      <div class="proc-visual-card" data-pv="p6">
+        <div class="pv-head">
+          <div>
+            <div class="pv-title">P6 테스트 시각화<span class="pv-chip">공정 시각화</span></div>
+            <div class="pv-sub">Final test와 burn-in 후 OK/NG를 선별</div>
+          </div>
+          <div class="pv-toggle">
+            <button class="pv-btn on" onclick="pvShow('p6','before',this)">공정 전</button>
+            <button class="pv-btn" onclick="pvShow('p6','after',this)">공정 후 ›</button>
+          </div>
+        </div>
+        <div class="pv-frame pv-before on"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#ea580c" opacity=".75">공정 전 — Final Test / Burn-in 투입 전</text>
+<rect x="145" y="70" width="270" height="95" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<rect x="190" y="95" width="180" height="42" rx="6" fill="#ffffff" stroke="#fdba74"/>
+<text x="280" y="121" text-anchor="middle" font-size="12" fill="#c2410c">Packaged Chip</text>
+<path d="M120 118 L190 118" stroke="#ea580c" stroke-width="2" opacity=".5"/>
+<path d="M370 118 L440 118" stroke="#ea580c" stroke-width="2" opacity=".5"/>
+<text x="112" y="122" text-anchor="end" font-size="10" fill="#ea580c">Socket</text>
+<text x="448" y="122" text-anchor="start" font-size="10" fill="#ea580c">Signal</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">전기적 특성 검사 및 번인 전</text>
+</svg></div></div>
+        <div class="pv-frame pv-after"><div class="pv-canvas"><svg viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg">
+<text x="280" y="22" text-anchor="middle" font-size="12" fill="#ea580c" opacity=".75">공정 후 — Test Map / Pass-Fail 선별</text>
+<ellipse cx="280" cy="112" rx="170" ry="70" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<g>
+<rect x="175" y="72" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="191" y="84" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="220" y="72" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="236" y="84" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="265" y="72" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="281" y="84" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="310" y="72" width="32" height="17" rx="3" fill="#fee2e2" stroke="#dc2626"/><text x="326" y="84" text-anchor="middle" font-size="8" fill="#dc2626">NG</text><rect x="355" y="72" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="371" y="84" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="175" y="96" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="191" y="108" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="220" y="96" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="236" y="108" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="265" y="96" width="32" height="17" rx="3" fill="#fee2e2" stroke="#dc2626"/><text x="281" y="108" text-anchor="middle" font-size="8" fill="#dc2626">NG</text><rect x="310" y="96" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="326" y="108" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="355" y="96" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="371" y="108" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="175" y="120" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="191" y="132" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="220" y="120" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="236" y="132" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="265" y="120" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="281" y="132" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="310" y="120" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="326" y="132" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="355" y="120" width="32" height="17" rx="3" fill="#fee2e2" stroke="#dc2626"/><text x="371" y="132" text-anchor="middle" font-size="8" fill="#dc2626">NG</text><rect x="175" y="144" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="191" y="156" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="220" y="144" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="236" y="156" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="265" y="144" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="281" y="156" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="310" y="144" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="326" y="156" text-anchor="middle" font-size="8" fill="#ea580c">OK</text><rect x="355" y="144" width="32" height="17" rx="3" fill="#ffedd5" stroke="#fdba74"/><text x="371" y="156" text-anchor="middle" font-size="8" fill="#ea580c">OK</text>
+</g>
+<rect x="210" y="34" width="140" height="20" rx="4" fill="#fff" stroke="#fdba74"/>
+<text x="280" y="48" text-anchor="middle" font-size="9" fill="#ea580c">Burn-in / EDS Result</text>
+<text x="280" y="205" text-anchor="middle" font-size="11" fill="#64748b">양품 수량 기준 배분 · 불량 칩 분리</text>
+</svg></div></div>
+        <div class="pv-note"><div class="pv-k"><div class="pv-k-l">주요 투입</div><div class="pv-k-v">전력 · Socket · Tray</div></div><div class="pv-k"><div class="pv-k-l">조건</div><div class="pv-k-v">Hot/Cold · Burn-in</div></div><div class="pv-k"><div class="pv-k-l">PCF 포인트</div><div class="pv-k-v">kWh ÷ 양품수</div></div></div>
+      </div>
+
       <div class="ssummary">전기적 특성 검사(EDS, Final Test) 및 Burn-in 에이징(125°C, 48–168h). 불량 칩 선별 — Yield Loss가 PCF 배분 방법론 핵심 변수. 전력 집약도 최고 공정.</div>
       <div class="stage-key">📌 Burn-in은 단일 공정 중 최대 전력 소비 후보. 챔버 kW × 가동시간 × 부하율 ÷ 양품 수량으로 계산. Yield rate(불량률) → 배분 방법론 결정 필요.</div>
       <div class="lci"><div class="dot du"></div><div class="lci-body"><div class="lci-dir">UTILITY</div><div class="lci-name">Burn-in 챔버 전력</div><div class="lci-val">챔버 kW × 에이징시간 × 부하율 / 양품 수량</div></div><span class="te">추정</span></div>
@@ -1105,6 +1449,18 @@ function tog(hdr){
   if(b.classList.contains('open')){b.classList.remove('open');if(t)t.textContent='▾';}
   else{b.classList.add('open');if(t)t.textContent='▴';}
 }
+
+
+function pvShow(id, mode, btn){
+  var card=document.querySelector('.proc-visual-card[data-pv="'+id+'"]');
+  if(!card) return;
+  card.querySelectorAll('.pv-frame').forEach(function(f){f.classList.remove('on');});
+  card.querySelectorAll('.pv-btn').forEach(function(b){b.classList.remove('on');});
+  var target=card.querySelector(mode==='after'?'.pv-after':'.pv-before');
+  if(target) target.classList.add('on');
+  if(btn) btn.classList.add('on');
+}
+
 </script>
 </body>
 </html>
